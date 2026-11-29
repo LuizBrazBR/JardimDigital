@@ -9,6 +9,10 @@ aliases:
 
 `200` indica sucesso; `404`, que o recurso não foi encontrado; `204`, sucesso sem corpo. No HTTP/1.1, o código fica na primeira linha, como em `HTTP/1.1 200 OK`. O texto `OK` é uma explicação curta para a pessoa; o programa interpreta o número.
 
-Ver a aula [[programacao/protocolos-da-web/modulo-2/02-a-anatomia-de-uma-resposta-http|2.2 A anatomia de uma resposta HTTP]].
+Ver a aula [[programacao/protocolos-da-web/modulo-2/02-a-anatomia-de-uma-resposta-http|2.2 A anatomia de uma resposta HTTP]] para localizar o código e a aula [[programacao/protocolos-da-web/modulo-4/01-as-classes-de-status-code-1xx-a-5xx|4.1 As classes de status code: 1xx a 5xx]] para entender como o primeiro algarismo indica a [[glossario/classe-de-status|classe de status]].
 
-Fonte: MDN: [HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status).
+## De onde vem a palavra
+
+*Status* vem do latim *status*, “posição” ou “condição”, de *stare*, “estar de pé”. No HTTP, descreve a situação do pedido por meio de um número com significado definido pelo protocolo.
+
+Fontes: IETF: [RFC 9110, códigos de status](https://www.rfc-editor.org/rfc/rfc9110.html#section-15) · MDN: [HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status) · Merriam-Webster: [status](https://www.merriam-webster.com/dictionary/status)
