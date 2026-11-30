@@ -33,7 +33,7 @@ Resumos das aulas do curso de Protocolos da Web, a trilha que veio depois da [[p
 ## [[programacao/protocolos-da-web/modulo-4/index|Módulo 4 – Status codes]]
 
 1. [[programacao/protocolos-da-web/modulo-4/01-as-classes-de-status-code-1xx-a-5xx|As classes de status code: 1xx a 5xx]]
-2. 2xx: a requisição deu certo
+2. [[programacao/protocolos-da-web/modulo-4/02-2xx-a-requisicao-deu-certo|2xx: a requisição deu certo]]
 3. 3xx: redirecionamentos
 4. 4xx: o erro é do cliente
 5. 5xx e a escolha do status certo
