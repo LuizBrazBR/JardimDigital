@@ -70,6 +70,13 @@ Use `4xx` quando o servidor puder apontar um problema no pedido ou nas condiçõ
 
 Use `5xx` quando o problema estiver no lado que atende ao pedido. Por exemplo, o servidor de produtos tenta consultar o banco de dados, encontra uma falha inesperada e responde `500`. Se a falha for temporária, uma [[glossario/retry|nova tentativa]] pode funcionar. Antes de repetir uma operação que cria algo, lembre da [[programacao/protocolos-da-web/modulo-3/05-metodos-seguros-idempotentes-e-erros-comuns-de-semantica|aula 3.5]]. Se o primeiro `POST` já gravou o pedido antes de falhar, a repetição pode criar outro.
 
+> [!example] Sem corpo deu `500`. Com corpo deu `200`.
+> Imagine uma API em que `POST /orcamentos/calcular` exige um corpo JSON como `{"quantidade":2}`. Sem o corpo, falta um dado obrigatório. A API pode conferir isso antes de calcular e responder `400 Bad Request` com `{"erro":"Envie um corpo JSON com a quantidade"}`. Ao receber um corpo válido e concluir o cálculo, ela pode responder `200 OK`.
+>
+> Se o código tentar ler `quantidade` antes de verificar se recebeu o corpo, essa leitura pode causar uma falha e acabar em `500 Internal Server Error`. Nesse cenário, o cliente precisa enviar o corpo, e o servidor precisa tratar a falta dele. Se você só observou os dois códigos, a leitura antes da verificação é uma possibilidade. Os [[glossario/log|logs]] do servidor ajudam a descobrir a causa exata.
+>
+> A regra depende da operação. Se `GET /orcamentos/42` foi criado para buscar o orçamento pelo número no endereço, o pedido pode chegar sem corpo e dar certo.
+
 ## Leia o código junto com o resto da resposta
 
 ### Para onde ir com `301`
