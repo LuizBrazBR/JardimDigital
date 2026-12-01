@@ -7,6 +7,8 @@ title: Retry-After
 
 `Retry-After: 30` indica 30 segundos. O valor também pode ser uma data e hora. Pode acompanhar `429 Too Many Requests` ou `503 Service Unavailable`. Ver a aula [[programacao/protocolos-da-web/modulo-4/01-as-classes-de-status-code-1xx-a-5xx|4.1 As classes de status code: 1xx a 5xx]].
 
+Em uma resposta `429` com `Retry-After: 60`, espere 60 segundos após receber a resposta. A mesma consulta pode ser feita depois da espera, se continuar necessária. Ver a aula [[programacao/protocolos-da-web/modulo-4/04-4xx-o-erro-e-do-cliente|4.4 4xx: o erro é do cliente]].
+
 ## De onde vem a palavra
 
 Em inglês, *retry* é “tentar de novo”, de *re-* e *try*. *After* é “depois” e vem do inglês antigo *æfter*. O nome do cabeçalho pode ser lido como “tente de novo depois”.

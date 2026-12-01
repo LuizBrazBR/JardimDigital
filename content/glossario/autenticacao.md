@@ -3,9 +3,9 @@ title: Autenticação
 ---
 
 > [!abstract] Definição
-> **Conferir quem está fazendo um pedido.** Responde à pergunta "quem é você?". Não confundir com **autorização**, que responde "o que você pode fazer?".
+> **Conferir quem está fazendo um pedido.** Responde à pergunta “quem é você?”. A [[glossario/autorizacao|autorização]] responde “o que você pode fazer?”.
 
-Como o [[glossario/http|HTTP]] não tem memória, cada [[glossario/requisicao|requisição]] precisa provar de novo quem é, levando algo que o [[glossario/back-end|back-end]] criou no login: um [[glossario/cookie|cookie]] de sessão ou um **token** no cabeçalho `Authorization`. Sem autenticação, o back-end responde **401**. Autenticado, mas sem permissão para aquilo, responde **403**. Num prédio, a portaria que confere o documento e dá o crachá autentica; a catraca que decide se o crachá abre aquele andar autoriza. Ver a aula [[programacao/protocolos-da-web/modulo-1/05-o-que-e-um-back-end-e-o-que-ele-faz|1.5 O que é um back-end e o que ele faz]].
+Em um recurso protegido, o cliente pode apresentar uma [[glossario/credencial|credencial]] em cada [[glossario/requisicao|requisição]], como um [[glossario/cookie|cookie]] de sessão ou um [[glossario/token|token]] em [[glossario/authorization|Authorization]]. Se faltar uma credencial válida, o servidor pode responder `401`. Se reconhecer a conta e recusar o acesso por falta de permissão, pode responder `403`. Num prédio, a portaria que confere o documento e dá o crachá autentica. A catraca que decide se o crachá abre aquele andar autoriza. Ver a aula [[programacao/protocolos-da-web/modulo-4/04-4xx-o-erro-e-do-cliente|4.4 4xx: o erro é do cliente]].
 
 ## De onde vêm as palavras
 
