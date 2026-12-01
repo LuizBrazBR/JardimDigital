@@ -8,6 +8,6 @@ O módulo 3 estudou como o cliente usa o método para dizer o que quer fazer. Ag
 
 1. [[programacao/protocolos-da-web/modulo-4/01-as-classes-de-status-code-1xx-a-5xx|As classes de status code: 1xx a 5xx]]
 2. [[programacao/protocolos-da-web/modulo-4/02-2xx-a-requisicao-deu-certo|2xx: a requisição deu certo]]
-3. 3xx: redirecionamentos
+3. [[programacao/protocolos-da-web/modulo-4/03-3xx-redirecionamentos|3xx: redirecionamentos]]
 4. 4xx: o erro é do cliente
 5. 5xx e a escolha do status certo
