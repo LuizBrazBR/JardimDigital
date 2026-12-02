@@ -1,0 +1,140 @@
+---
+title: "4.5 5xx e a escolha do status certo"
+tags:
+  - protocolos-da-web
+  - http
+---
+
+Na [[programacao/protocolos-da-web/modulo-4/04-4xx-o-erro-e-do-cliente|aula 4.4]], vimos como os `4xx` descrevem problemas na requisição ou nas condições em que ela foi feita. Agora vamos acompanhar uma requisição que chega ao servidor, mas que o serviço falha ao atender.
+
+> [!abstract] Definição
+> **Um [[glossario/codigo-de-status|código de status]] `5xx` indica que o servidor encontrou um erro ou está impedido de atender à requisição.** O código completo pode distinguir uma falha interna, um problema num intermediário e uma indisponibilidade temporária.
+
+## 500 Internal Server Error — falha interna inesperada
+
+O [[glossario/cliente|cliente]] envia `GET /produtos/42`. O [[glossario/servidor|servidor]] tenta consultar o [[glossario/banco-de-dados|banco de dados]], mas o código falha, e o serviço precisa responder `500`. Esse é o código genérico para uma condição inesperada que impediu o atendimento.
+
+Uma [[glossario/excecao|exceção]] é um sinal que interrompe o fluxo normal do código. Por exemplo, se a função de consulta sinaliza uma falha e o código que chamou a função deixa essa falha subir até o tratamento geral do servidor, a resposta pode ser `500`. O cliente pode receber uma mensagem curta, enquanto quem opera o servidor usa os [[glossario/log|logs]] para investigar o que aconteceu.
+
+## 502 Bad Gateway — resposta inválida de outro servidor
+
+Na [[programacao/protocolos-da-web/modulo-2/02-a-anatomia-de-uma-resposta-http|aula 2.2]], um [[glossario/proxy|proxy reverso]] recebia os pedidos no endereço público e encaminhava cada um à aplicação certa. No HTTP, esse intermediário na frente da aplicação também é chamado de [[glossario/gateway|gateway]]. Pense no caminho de uma consulta ao catálogo.
+
+1. O navegador pede `GET /produtos/42` ao gateway.
+2. O gateway encaminha o pedido ao servidor da loja, que faz a consulta e deveria devolver uma mensagem HTTP.
+3. Se o gateway recebe uma mensagem inválida, como uma resposta com a linha de status truncada, ele gera o `502` que chega ao navegador.
+
+> [!example] O balcão e o estoque
+> Você pede a uma atendente que confira um produto no estoque. Ela consulta o setor responsável e recebe um recado ilegível. No HTTP, a atendente faz o papel do gateway e o recado ilegível corresponde à resposta inválida. No balcão, a atendente pode interpretar o recado ou pedir esclarecimento. O gateway decide pela mensagem que conseguiu receber e pelo tempo que tem para esperar.
+
+As partes relevantes da resposta ao navegador podem ser estas.
+
+```http
+HTTP/1.1 502 Bad Gateway
+Content-Type: application/json
+
+{"erro":"Resposta inválida do servidor de aplicação"}
+```
+
+> [!info]- E se o outro servidor demorar demais?
+> [[glossario/timeout|Timeout]] é o fim do tempo reservado para uma operação. Quando o gateway deixa de receber a resposta a tempo, o código específico é `504 Gateway Timeout`. No exemplo do `502`, o gateway recebeu uma resposta inválida. [RFC 9110, 502 e 504](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.3)
+
+## 503 Service Unavailable — indisponibilidade temporária
+
+Uma loja pode suspender consultas enquanto publica uma nova versão ou faz manutenção. Também pode receber mais pedidos simultâneos do que consegue atender. Em ambos os casos, `503` informa que o serviço está temporariamente indisponível.
+
+O servidor pode incluir o [[glossario/cabecalho|cabeçalho]] [[glossario/retry-after|Retry-After]]. Neste exemplo, `120` pede que o cliente espere dois minutos antes de tentar novamente.
+
+```http
+HTTP/1.1 503 Service Unavailable
+Retry-After: 120
+Content-Type: application/json
+
+{"erro":"Catálogo em manutenção"}
+```
+
+| Parte da resposta | Como ler |
+| --- | --- |
+| `HTTP/1.1 503 Service Unavailable` | A primeira linha informa a versão do HTTP e o status da resposta. |
+| `Retry-After: 120` | O servidor sugere a espera de 120 segundos antes de uma nova tentativa. |
+| `Content-Type: application/json` | O corpo está em JSON. |
+| `{"erro":"Catálogo em manutenção"}` | O corpo explica a indisponibilidade neste caso. |
+
+> [!info]- Posso repetir qualquer pedido que recebeu 5xx?
+> Uma consulta `GET` pode ser refeita se ainda for necessária. Se você enviou um `POST` para criar um pedido e recebeu `502` ou `504`, a aplicação pode já ter gravado o pedido antes de a resposta falhar. Confira o resultado ou siga o mecanismo de reenvio que a API oferecer. A [[programacao/protocolos-da-web/modulo-3/05-metodos-seguros-idempotentes-e-erros-comuns-de-semantica|aula 3.5]] explica quando repetir um pedido preserva o mesmo efeito. [RFC 9110, métodos idempotentes](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
+
+## Como escolher o status
+
+Imagine uma API de catálogo. Para escolher o status, observe o que aconteceu com o pedido e use o código mais específico que descreve o resultado.
+
+| O que aconteceu | Classe | Exemplo |
+| --- | --- | --- |
+| O servidor ainda está tratando a conversa e manda uma resposta provisória. | `1xx` | `100 Continue` permite que o cliente prossiga com o envio. |
+| O pedido foi atendido. | `2xx` | `200` devolve o produto consultado, `201` indica a criação de um produto e `204` indica sucesso sem corpo. |
+| O cliente precisa seguir outro endereço ou pode aproveitar a cópia que guardou. | `3xx` | `301` indica mudança permanente de endereço e `304` confirma que a cópia guardada ainda vale. |
+| Há um problema no pedido ou nas condições em que foi feito. | `4xx` | `400` para JSON malformado, `404` para produto ausente e `422` para uma quantidade negativa. |
+| O serviço falhou ou está impedido de atender. | `5xx` | `500` para uma falha inesperada e `503` para indisponibilidade temporária. |
+
+## Por que o “200 mentiroso” causa problema
+
+Imagine que o cliente fez `GET /usuarios/99` e o usuário não existe. Na primeira resposta, o status indica sucesso enquanto o [[glossario/corpo|corpo]] relata a falha.
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"success":false,"error":"Usuário não encontrado"}
+```
+
+Na segunda, o status indica que o recurso pedido está ausente, e o corpo identifica o que faltou encontrar.
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{"erro":"Usuário não encontrado"}
+```
+
+Um painel de monitoramento, como o da [[programacao/protocolos-da-web/modulo-3/01-get-o-metodo-para-ler-dados|aula 3.1]], pode contar sucessos e erros pelo status. Nesse painel, a primeira resposta entra como sucesso e a segunda entra como erro do tipo `4xx`. Um [[glossario/cache|cache]] também pode tomar decisões com base no status e nas regras de armazenamento.
+
+No terminal, a opção `-f` de `curl.exe` (nome longo `--fail`) faz o comando sinalizar uma falha para um `404`. Para as duas respostas acima, a mesma opção produz resultados diferentes. [Manual do curl, opção `--fail`](https://curl.se/docs/manpage.html#-f)
+
+| Resposta recebida | Resultado de `curl.exe -f` |
+| --- | --- |
+| `200` com `success` igual a `false` | Mostra o corpo e termina com código de saída `0`, que significa sucesso para o terminal. |
+| `404` com a mensagem de erro | Termina com código de saída `22` e omite o corpo. |
+
+## Treine
+
+Tente responder antes de abrir a resposta, logo abaixo de cada pergunta.
+
+> [!question] 1. Erro na consulta
+> A API recebe `GET /livros/7`. O código tenta ler o resultado da consulta e falha por causa de um bug inesperado. Que status a API pode devolver?
+>
+> > [!success]- Resposta
+> > `500 Internal Server Error`. Uma falha interna inesperada impediu o atendimento.
+
+> [!question] 2. O intermediário tem um prazo
+> O navegador pede uma lista ao gateway. O servidor da lista manda uma mensagem HTTP inválida. Em outra tentativa, o gateway fica sem resposta até o tempo de espera acabar. Qual código descreve cada situação e quem o envia ao navegador?
+>
+> > [!success]- Resposta
+> > O gateway envia `502` quando recebe a resposta inválida e `504` quando fica sem resposta dentro do prazo.
+
+> [!question] 3. Catálogo em manutenção
+> Uma loja suspende temporariamente a consulta ao catálogo e pede ao cliente que espere 90 segundos antes de tentar de novo. Qual status e qual cabeçalho comunicam isso?
+>
+> > [!success]- Resposta
+> > `503 Service Unavailable` com `Retry-After: 90`. O valor numérico do cabeçalho é contado em segundos.
+
+> [!question] 4. O que o terminal vê
+> `GET /usuarios/99` recebe `200 OK` com o corpo `{"success":false,"error":"Usuário não encontrado"}`. Um script chamou essa rota com `curl.exe -f`. Por que o script vê sucesso? Qual status descreve o resultado da consulta?
+>
+> > [!success]- Resposta
+> > O curl lê o `200` e termina com código de saída `0`. O campo `success` faz parte do JSON da aplicação. `404 Not Found` comunica que a consulta procurou um usuário ausente.
+
+## De onde vêm as palavras
+
+As origens de [[glossario/excecao|exceção]], [[glossario/gateway|gateway]] e [[glossario/timeout|timeout]] estão no glossário. Os nomes e os significados dos status estão no padrão HTTP. [RFC 9110, §15.6](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6)
+
+> [!tip] Para guardar
+> Escolha o status pelo resultado da requisição. Use o corpo para explicar o que aconteceu e, quando houver um próximo passo, use o cabeçalho apropriado para comunicá-lo.

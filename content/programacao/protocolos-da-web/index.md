@@ -36,7 +36,7 @@ Resumos das aulas do curso de Protocolos da Web, a trilha que veio depois da [[p
 2. [[programacao/protocolos-da-web/modulo-4/02-2xx-a-requisicao-deu-certo|2xx: a requisição deu certo]]
 3. [[programacao/protocolos-da-web/modulo-4/03-3xx-redirecionamentos|3xx: redirecionamentos]]
 4. [[programacao/protocolos-da-web/modulo-4/04-4xx-o-erro-e-do-cliente|4xx: o erro é do cliente]]
-5. 5xx e a escolha do status certo
+5. [[programacao/protocolos-da-web/modulo-4/05-5xx-e-a-escolha-do-status-certo|5xx e a escolha do status certo]]
 
 ## Módulo 5 – Headers, cookies e negociação de conteúdo
 
