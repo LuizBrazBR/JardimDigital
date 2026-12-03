@@ -77,6 +77,8 @@ Imagine que o gateway aceite esperar até **5 segundos** pelos primeiros dados d
 
 Uma loja pode suspender consultas enquanto publica uma nova versão ou faz manutenção. Também pode receber mais pedidos simultâneos do que consegue atender. Em ambos os casos, `503` informa que o serviço está temporariamente indisponível.
 
+Imagine que a manutenção já começou quando chega `GET /produtos/42`. O servidor recebe a requisição, verifica que o catálogo está em manutenção e responde `503` antes de consultar o banco. No exemplo do `500`, a consulta chegou a começar e uma falha interna impediu que ela terminasse. O momento em que isso aconteceu ajuda a entender os exemplos. O que define o status é o motivo da falha. [RFC 9110 — Erros do servidor](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6)
+
 O servidor pode incluir o [[glossario/cabecalho|cabeçalho]] [[glossario/retry-after|Retry-After]]. Neste exemplo, `120` pede que o cliente espere dois minutos antes de tentar novamente.
 
 ```http
@@ -93,6 +95,9 @@ Content-Type: application/json
 | `Retry-After: 120` | O servidor sugere a espera de 120 segundos antes de uma nova tentativa. |
 | `Content-Type: application/json` | O corpo está em JSON. |
 | `{"erro":"Catálogo em manutenção"}` | O corpo explica a indisponibilidade neste caso. |
+
+> [!info]- E se houver um gateway na frente da aplicação?
+> Se a aplicação envia uma resposta HTTP válida com `500` ou `503` dentro do prazo, o gateway pode repassar esse mesmo status ao cliente. Por exemplo, ele pode repassar o `503` de manutenção com o cabeçalho `Retry-After`. O gateway pode gerar `502` se a conexão com a aplicação fechar cedo sem resposta, ou `504` se o prazo de espera acabar. Esses dois casos dependem do que o gateway conseguiu receber da aplicação. [NGINX — Repasse de respostas de erro](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_intercept_errors) · [AWS — Erros 502 e 504](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html#http-502-issues)
 
 > [!info]- Posso repetir qualquer pedido que recebeu 5xx?
 > Uma consulta `GET` pode ser refeita se ainda for necessária. Se você enviou um `POST` para criar um pedido e recebeu `502` ou `504`, a aplicação pode já ter gravado o pedido antes de a resposta falhar. Confira o resultado ou siga o mecanismo de reenvio que a API oferecer. A [[programacao/protocolos-da-web/modulo-3/05-metodos-seguros-idempotentes-e-erros-comuns-de-semantica|aula 3.5]] explica quando repetir um pedido preserva o mesmo efeito. [RFC 9110, métodos idempotentes](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
@@ -146,7 +151,7 @@ Esse é o motivo do exemplo. Um painel como o da [[programacao/protocolos-da-web
 Tente responder antes de abrir a resposta, logo abaixo de cada pergunta.
 
 > [!question] 1. Erro na consulta
-> A API recebe `GET /livros/7`. O código tenta ler o resultado da consulta e falha por causa de um bug inesperado. Que status a API pode devolver?
+> A API recebe `GET /livros/7` e consulta o banco. O banco devolve o resultado, mas um bug na aplicação impede que ela monte a resposta com os dados do livro. Que status a API pode devolver?
 >
 > > [!success]- Resposta
 > > `500 Internal Server Error`. Uma falha interna inesperada impediu o atendimento.
@@ -158,7 +163,7 @@ Tente responder antes de abrir a resposta, logo abaixo de cada pergunta.
 > > O gateway pode enviar `502` nos dois primeiros casos. Primeiro, recebeu uma resposta inválida. Depois, viu a conexão fechar sem resposta. No terceiro caso, pode enviar `504`, porque o prazo acabou enquanto ele ainda esperava.
 
 > [!question] 3. Catálogo em manutenção
-> Uma loja suspende temporariamente a consulta ao catálogo e pede ao cliente que espere 90 segundos antes de tentar de novo. Qual status e qual cabeçalho comunicam isso?
+> A manutenção da loja já começou. Quando chega `GET /produtos/42`, o servidor vê que o catálogo está em manutenção e responde sem iniciar a consulta ao banco. Ele quer pedir ao cliente que espere 90 segundos antes de tentar de novo. Qual status e qual cabeçalho comunicam isso?
 >
 > > [!success]- Resposta
 > > `503 Service Unavailable` com `Retry-After: 90`. O valor numérico do cabeçalho é contado em segundos.
