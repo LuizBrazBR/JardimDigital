@@ -12,9 +12,16 @@ Na [[programacao/protocolos-da-web/modulo-4/04-4xx-o-erro-e-do-cliente|aula 4.4]
 
 ## 500 Internal Server Error — falha interna inesperada
 
-O [[glossario/cliente|cliente]] envia `GET /produtos/42`. O [[glossario/servidor|servidor]] tenta consultar o [[glossario/banco-de-dados|banco de dados]], mas o código falha, e o serviço precisa responder `500`. Esse é o código genérico para uma condição inesperada que impediu o atendimento.
+`500 Internal Server Error` é o status genérico que o [[glossario/servidor|servidor]] pode enviar quando um erro inesperado o impede de atender ao pedido.
 
-Uma [[glossario/excecao|exceção]] é um sinal que interrompe o fluxo normal do código. Por exemplo, se a função de consulta sinaliza uma falha e o código que chamou a função deixa essa falha subir até o tratamento geral do servidor, a resposta pode ser `500`. O cliente pode receber uma mensagem curta, enquanto quem opera o servidor usa os [[glossario/log|logs]] para investigar o que aconteceu.
+1. O [[glossario/cliente|cliente]] envia `GET /produtos/42` para consultar o produto 42.
+2. O servidor pede os dados do produto ao [[glossario/banco-de-dados|banco de dados]]. A conexão cai durante a consulta, antes de o resultado chegar.
+3. A função que faz a consulta lança uma [[glossario/excecao|exceção]]. Nesse caso, lançar uma exceção significa interromper a consulta e avisar ao código do servidor que ela falhou.
+4. O código do servidor que trata erros recebe esse aviso e monta a resposta HTTP. Neste exemplo, ele envia `500 Internal Server Error` com a mensagem `Não foi possível consultar o produto`.
+
+O cliente vê o status e a mensagem. Nos [[glossario/log|logs]] do servidor, quem investiga o erro pode encontrar o detalhe que explica a falha, como `Conexão com o banco perdida durante a consulta do produto 42`.
+
+Se a consulta tivesse terminado e o banco tivesse informado que o produto 42 está ausente, o servidor poderia responder `404`. Com a conexão perdida, o servidor ainda não sabe se o produto existe.
 
 ## 502 Bad Gateway — resposta inválida de outro servidor
 
