@@ -19,9 +19,20 @@ Na [[programacao/protocolos-da-web/modulo-4/04-4xx-o-erro-e-do-cliente|aula 4.4]
 3. A função que faz a consulta lança uma [[glossario/excecao|exceção]]. Nesse caso, lançar uma exceção significa interromper a consulta e avisar ao código do servidor que ela falhou.
 4. O código do servidor que trata erros recebe esse aviso e monta a resposta HTTP. Neste exemplo, ele envia `500 Internal Server Error` com a mensagem `Não foi possível consultar o produto`.
 
-O cliente vê o status e a mensagem. Nos [[glossario/log|logs]] do servidor, quem investiga o erro pode encontrar o detalhe que explica a falha, como `Conexão com o banco perdida durante a consulta do produto 42`.
-
 Se a consulta tivesse terminado e o banco tivesse informado que o produto 42 está ausente, o servidor poderia responder `404`. Com a conexão perdida, o servidor ainda não sabe se o produto existe.
+
+### Quem registra o erro?
+
+O **IIS (Internet Information Services)** é o servidor web da Microsoft. Ele pode gravar automaticamente um [[glossario/log|log]] de acesso com o método, o caminho e o status HTTP de cada requisição. Basta que o registro esteja habilitado e que esses campos estejam selecionados. Quem desenvolveu a aplicação pode usar esse recurso sem escrever código para registrar cada acesso. O NGINX também oferece log de acesso. [Microsoft Learn — Configurar logs no IIS](https://learn.microsoft.com/en-us/iis/manage/provisioning-and-managing-iis/configure-logging-in-iis) · [NGINX — Módulo de log](https://nginx.org/en/docs/http/ngx_http_log_module.html)
+
+No exemplo do produto 42, cada registro responderia a uma pergunta diferente.
+
+| Quem gera o registro | O que poderia aparecer | O que isso ajuda a descobrir |
+| --- | --- | --- |
+| IIS, no log de acesso | Método `GET`, caminho `/produtos/42` e status `500`. | Qual requisição recebeu `500`. |
+| Aplicação, no log de erros | `Conexão com o banco perdida durante a consulta do produto 42`. | O que falhou durante a consulta, se o erro foi registrado. |
+
+A aplicação também pode ter registro automático de erros. Uma ferramenta usada pela aplicação pode gravar a exceção quando ela acontece. A equipe também pode escrever uma mensagem própria quando precisa registrar um detalhe específico.
 
 ## 502 Bad Gateway — resposta inválida de outro servidor
 

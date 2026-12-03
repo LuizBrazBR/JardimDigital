@@ -7,6 +7,8 @@ title: Log
 
 Programas e servidores também guardam logs em arquivos, para que alguém descubra depois o que aconteceu e quando.
 
+Um servidor web pode registrar automaticamente os acessos e os status HTTP. A aplicação pode registrar o que aconteceu dentro do programa, como uma consulta ao banco que falhou. Veja os dois registros no exemplo da [[programacao/protocolos-da-web/modulo-4/05-5xx-e-a-escolha-do-status-certo|aula 4.5]].
+
 ## De onde vem a palavra
 
 *Log*, em inglês, é uma **tora de madeira**.
