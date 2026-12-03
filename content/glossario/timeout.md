@@ -3,9 +3,9 @@ title: Timeout
 ---
 
 > [!abstract] Definição
-> **Fim do tempo reservado para uma operação que ainda estava em andamento.**
+> **Limite de tempo de uma espera, ou o fim dessa espera quando o limite é atingido.**
 
-Quando um [[glossario/gateway|gateway]] espera outro servidor e o tempo disponível acaba antes da resposta, ele pode retornar `504 Gateway Timeout`. Ver a aula [[programacao/protocolos-da-web/modulo-4/05-5xx-e-a-escolha-do-status-certo|4.5 5xx e a escolha do status certo]].
+Quem configura um [[glossario/gateway|gateway]] pode definir por quanto tempo ele espera uma resposta de outro servidor. Se o prazo acabar enquanto o gateway ainda espera, ele pode retornar `504 Gateway Timeout`. Ver a aula [[programacao/protocolos-da-web/modulo-4/05-5xx-e-a-escolha-do-status-certo|4.5 5xx e a escolha do status certo]].
 
 ## De onde vem a palavra
 

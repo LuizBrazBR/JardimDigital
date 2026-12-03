@@ -54,8 +54,24 @@ Content-Type: application/json
 {"erro":"Resposta inválida do servidor de aplicação"}
 ```
 
-> [!info]- E se o outro servidor demorar demais?
-> [[glossario/timeout|Timeout]] é o fim do tempo reservado para uma operação. Quando o gateway deixa de receber a resposta a tempo, o código específico é `504 Gateway Timeout`. No exemplo do `502`, o gateway recebeu uma resposta inválida. [RFC 9110, 502 e 504](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.3)
+### Quanto tempo o gateway espera?
+
+O [[glossario/timeout|timeout]] é o limite de tempo que o gateway aceita esperar. Quem administra o gateway pode escolher esse limite na configuração. Se deixar a configuração como veio, vale o padrão da ferramenta. Esse prazo evita que o navegador fique esperando indefinidamente por uma resposta. [NGINX — Exemplo de limite de leitura](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout)
+
+Imagine que o gateway aceite esperar até **5 segundos** pelos primeiros dados da resposta do catálogo. Nessa situação, o que importa é como a espera termina.
+
+| O que aconteceu no servidor do catálogo | O que o gateway pode enviar ao navegador |
+| --- | --- |
+| Mandou uma resposta inválida após 2 segundos. | `502 Bad Gateway`. O gateway já sabe que a resposta recebida é inválida. |
+| Fechou a conexão após 2 segundos, sem mandar uma resposta HTTP. | `502 Bad Gateway`. O gateway já sabe que a conexão terminou sem resposta. |
+| Manteve a conexão aberta e ficou em silêncio pelos 5 segundos. | `504 Gateway Timeout`. O gateway parou de esperar porque o prazo acabou. |
+
+[RFC 9110 — 502 e 504](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.6.3) · [AWS — Exemplo de 502 por conexão fechada](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html#http-502-issues)
+
+> [!info]- E quando vence um token de acesso?
+> Os dois casos têm um limite de tempo. No `504`, o limite diz **até quando esperar uma resposta**. No [[glossario/token|token de acesso]], a validade diz **até quando a API aceita aquele token**. Por exemplo, se o serviço que emite o token deu 15 minutos de validade a partir das 10h, ele expira às 10h15, mesmo que o aplicativo fique parado.
+>
+> Se tiver um **refresh token** válido, o aplicativo usa esse segundo token para pedir um novo token de acesso ao serviço que os emite. Sem um refresh token válido, ele precisa obter outro token pelo fluxo disponível. Num aplicativo em que você entra com uma conta, isso pode pedir que você faça login de novo. [RFC 6749 — Refresh token](https://www.rfc-editor.org/rfc/rfc6749.html#section-1.5)
 
 ## 503 Service Unavailable — indisponibilidade temporária
 
@@ -133,10 +149,10 @@ Tente responder antes de abrir a resposta, logo abaixo de cada pergunta.
 > > `500 Internal Server Error`. Uma falha interna inesperada impediu o atendimento.
 
 > [!question] 2. O intermediário tem um prazo
-> O navegador pede uma lista ao gateway. O servidor da lista manda uma mensagem HTTP inválida. Em outra tentativa, o gateway fica sem resposta até o tempo de espera acabar. Qual código descreve cada situação e quem o envia ao navegador?
+> O navegador pede uma lista ao gateway, que aceita esperar 8 segundos pelos primeiros dados. Na primeira tentativa, o servidor da lista manda uma resposta HTTP inválida. Na segunda, fecha a conexão após 1 segundo sem mandar resposta. Na terceira, mantém a conexão aberta e fica em silêncio pelos 8 segundos. Que status o gateway pode enviar em cada caso?
 >
 > > [!success]- Resposta
-> > O gateway envia `502` quando recebe a resposta inválida e `504` quando fica sem resposta dentro do prazo.
+> > O gateway pode enviar `502` nos dois primeiros casos. Primeiro, recebeu uma resposta inválida. Depois, viu a conexão fechar sem resposta. No terceiro caso, pode enviar `504`, porque o prazo acabou enquanto ele ainda esperava.
 
 > [!question] 3. Catálogo em manutenção
 > Uma loja suspende temporariamente a consulta ao catálogo e pede ao cliente que espere 90 segundos antes de tentar de novo. Qual status e qual cabeçalho comunicam isso?
