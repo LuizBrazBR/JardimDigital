@@ -17,7 +17,9 @@ Na [[programacao/protocolos-da-web/modulo-4/04-4xx-o-erro-e-do-cliente|aula 4.4]
 1. O [[glossario/cliente|cliente]] envia `GET /produtos/42` para consultar o produto 42.
 2. O servidor pede os dados do produto ao [[glossario/banco-de-dados|banco de dados]]. A conexão cai durante a consulta, antes de o resultado chegar.
 3. A função que faz a consulta lança uma [[glossario/excecao|exceção]]. Nesse caso, lançar uma exceção significa interromper a consulta e avisar ao código do servidor que ela falhou.
-4. O código do servidor que trata erros recebe esse aviso e monta a resposta HTTP. Neste exemplo, ele envia `500 Internal Server Error` com a mensagem `Não foi possível consultar o produto`.
+4. O servidor tem um trecho de código preparado para rodar quando essa consulta falha. Esse trecho recebe o aviso e envia `500 Internal Server Error` com a mensagem `Não foi possível consultar o produto`.
+
+**Tratar um erro** é executar o código que diz o que fazer quando algo falha. Aqui, esse código manda uma resposta HTTP ao cliente. A conexão com o banco pode continuar caída mesmo depois que o cliente recebe a resposta.
 
 Se a consulta tivesse terminado e o banco tivesse informado que o produto 42 está ausente, o servidor poderia responder `404`. Com a conexão perdida, o servidor ainda não sabe se o produto existe.
 
