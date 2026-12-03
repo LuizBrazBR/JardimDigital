@@ -9,6 +9,8 @@ title: Saída
 
 Numa [[glossario/funcao|função]], há dois jeitos de pôr um resultado para fora: [[glossario/imprimir|imprimir]] na tela, com `console.log`, para a pessoa ler, ou devolver para o resto do programa, com [[glossario/retorno|return]].
 
+O **código de saída** é um número que um comando devolve ao terminar. Quem chamou o comando pode usar esse número para saber se a execução terminou com sucesso. Por exemplo, `curl.exe -f` pode terminar com código `22` ao receber um status HTTP `404`. Veja as duas respostas na [[programacao/protocolos-da-web/modulo-4/05-5xx-e-a-escolha-do-status-certo|aula 4.5]]. [Manual do curl, opção `--fail`](https://curl.se/docs/manpage.html#-f)
+
 ## De onde vem a palavra
 
 *Sair* vem do latim *salīre*, que queria dizer **pular, saltar**. Sair começou como **dar um pulo para fora**.

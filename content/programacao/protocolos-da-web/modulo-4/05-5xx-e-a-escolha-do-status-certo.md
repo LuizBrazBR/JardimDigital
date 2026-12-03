@@ -111,16 +111,18 @@ Imagine uma API de catálogo. Para escolher o status, observe o que aconteceu co
 
 ## Por que o “200 mentiroso” causa problema
 
-Imagine que o cliente fez `GET /usuarios/99` e o usuário não existe. Na primeira resposta, o status indica sucesso enquanto o [[glossario/corpo|corpo]] relata a falha.
+O cliente pediu o cadastro do usuário 99 com `GET /usuarios/99`. A API procurou e descobriu que ele não existe. Imagine duas versões da API respondendo a esse mesmo pedido. **A mensagem em JSON é a mesma nas duas. O que muda é o status HTTP**, que outras ferramentas podem usar para decidir se o pedido deu certo.
+
+**Primeira versão.** A API manda `200 OK` na primeira linha e escreve `Usuário não encontrado` no [[glossario/corpo|corpo]]. Quem lê a mensagem entende o que aconteceu. Um painel que conta respostas pelo status registra um sucesso.
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"success":false,"error":"Usuário não encontrado"}
+{"erro":"Usuário não encontrado"}
 ```
 
-Na segunda, o status indica que o recurso pedido está ausente, e o corpo identifica o que faltou encontrar.
+**Segunda versão.** A API manda `404 Not Found` na primeira linha e mantém a mesma mensagem no corpo. O painel registra um `4xx`, e quem lê o corpo sabe qual cadastro faltou. [RFC 9110 — 404 Not Found](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.5)
 
 ```http
 HTTP/1.1 404 Not Found
@@ -129,14 +131,15 @@ Content-Type: application/json
 {"erro":"Usuário não encontrado"}
 ```
 
-Um painel de monitoramento, como o da [[programacao/protocolos-da-web/modulo-3/01-get-o-metodo-para-ler-dados|aula 3.1]], pode contar sucessos e erros pelo status. Nesse painel, a primeira resposta entra como sucesso e a segunda entra como erro do tipo `4xx`. Um [[glossario/cache|cache]] também pode tomar decisões com base no status e nas regras de armazenamento.
+Esse é o motivo do exemplo. Um painel como o da [[programacao/protocolos-da-web/modulo-3/01-get-o-metodo-para-ler-dados|aula 3.1]] poderia contar 10 consultas a usuários inexistentes como 10 sucessos se todas viessem com `200`. Com `404`, as mesmas 10 consultas aparecem nas contagens de `4xx`.
 
-No terminal, a opção `-f` de `curl.exe` (nome longo `--fail`) faz o comando sinalizar uma falha para um `404`. Para as duas respostas acima, a mesma opção produz resultados diferentes. [Manual do curl, opção `--fail`](https://curl.se/docs/manpage.html#-f)
-
-| Resposta recebida | Resultado de `curl.exe -f` |
-| --- | --- |
-| `200` com `success` igual a `false` | Mostra o corpo e termina com código de saída `0`, que significa sucesso para o terminal. |
-| `404` com a mensagem de erro | Termina com código de saída `22` e omite o corpo. |
+> [!info]- Como ver essa diferença com o curl?
+> A opção `-f` (ou `--fail`) faz `curl.exe` sinalizar falha ao receber um `404`. O [[glossario/saida|código de saída]] é o número que o comando devolve ao terminar. Nesse exemplo, o status HTTP veio da API e o código de saída veio do curl.
+>
+> - Com `200`, o curl mostra `{"erro":"Usuário não encontrado"}` e termina com código de saída `0` (sucesso), se a transferência ocorreu normalmente.
+> - Com `404`, o curl termina com código de saída `22` e omite o corpo.
+>
+> Um programa que chama o curl pode usar esse número para decidir o próximo passo, como registrar que a consulta falhou. [Manual do curl, opção `--fail`](https://curl.se/docs/manpage.html#-f)
 
 ## Treine
 
@@ -160,11 +163,11 @@ Tente responder antes de abrir a resposta, logo abaixo de cada pergunta.
 > > [!success]- Resposta
 > > `503 Service Unavailable` com `Retry-After: 90`. O valor numérico do cabeçalho é contado em segundos.
 
-> [!question] 4. O que o terminal vê
-> `GET /usuarios/99` recebe `200 OK` com o corpo `{"success":false,"error":"Usuário não encontrado"}`. Um script chamou essa rota com `curl.exe -f`. Por que o script vê sucesso? Qual status descreve o resultado da consulta?
+> [!question] 4. O que o painel conta
+> Um painel conta sucessos e erros somente pelo status HTTP. A API respondeu a três consultas de produtos ausentes com `200 OK` e o corpo `{"erro":"Produto não encontrado"}`. O que o painel conta? Que status a API poderia enviar para que o painel registrasse essas respostas como `4xx`?
 >
 > > [!success]- Resposta
-> > O curl lê o `200` e termina com código de saída `0`. O campo `success` faz parte do JSON da aplicação. `404 Not Found` comunica que a consulta procurou um usuário ausente.
+> > O painel conta três sucessos porque as três respostas têm status `200`. Se a API respondesse `404 Not Found` nas três, o painel contaria três respostas `4xx`.
 
 ## De onde vêm as palavras
 
