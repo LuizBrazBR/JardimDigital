@@ -38,9 +38,9 @@ Resumos das aulas do curso de Protocolos da Web, a trilha que veio depois da [[p
 4. [[programacao/protocolos-da-web/modulo-4/04-4xx-o-erro-e-do-cliente|4xx: o erro é do cliente]]
 5. [[programacao/protocolos-da-web/modulo-4/05-5xx-e-a-escolha-do-status-certo|5xx e a escolha do status certo]]
 
-## Módulo 5 – Headers, cookies e negociação de conteúdo
+## [[programacao/protocolos-da-web/modulo-5/index|Módulo 5 – Headers, cookies e negociação de conteúdo]]
 
-1. Headers: o que são e para que servem
+1. [[programacao/protocolos-da-web/modulo-5/01-headers-o-que-sao-e-para-que-servem|Headers: o que são e para que servem]]
 2. Content-Type e Accept: a negociação de conteúdo
 3. Cache: Cache-Control, ETag e o 304
 4. Authorization: Bearer e Basic
