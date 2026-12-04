@@ -75,7 +75,12 @@ No pedido `GET /produtos/42` acima, o aplicativo envia `Cookie: sessao=az7` para
 
 Para saber qual cabeçalho enviar para acessar uma conta, siga o que o servidor espera para aquele pedido. Se ele exige o cookie de sessão, envie `Cookie: sessao=az7`. Se a API exige um token Bearer, envie `Authorization: Bearer demo-42`. Colocar `demo-42` dentro de um cookie muda o campo em que o servidor recebe o valor. A API do exemplo procura o token em `Authorization`.
 
-Os dois cabeçalhos podem aparecer juntos. Por exemplo, um aplicativo pode enviar `Authorization: Bearer demo-42` para acessar a conta e `Cookie: idioma=pt-BR` para pedir que o site use o idioma que ele guardou antes. Nesse caso, cada campo tem uma função. A aula 5.4 detalha Bearer e Basic, duas formas de apresentar credenciais em `Authorization`.
+Os dois cabeçalhos podem aparecer juntos. Por exemplo, `Authorization: Bearer demo-42` apresenta uma credencial para acessar a conta, e `Cookie: idioma=pt-BR` devolve a preferência de idioma que o site pediu para guardar. O mesmo cabeçalho `Cookie` também pode levar um identificador de sessão, como `sessao=az7`. Para orientar o cache sobre quando guardar e reaproveitar uma resposta HTTP, o servidor usa [[glossario/cache-control|Cache-Control]].
+
+> [!info]- E se os dois identificarem uma conta?
+> Imagine que o cookie de sessão identifica a Ana, e o token em `Authorization` identifica o Bruno. Para um pedido que aceita os dois tipos de credencial, a aplicação precisa definir o que fazer, como rejeitar a requisição quando as identidades divergem. O HTTP permite enviar os dois campos e deixa essa decisão para a aplicação. Se a aplicação só usa um dos campos para identificar a conta, ela segue essa regra mesmo quando o outro está presente.
+
+A aula 5.4 detalha Bearer e Basic, duas formas de apresentar credenciais em `Authorization`.
 
 ## A resposta da loja
 
