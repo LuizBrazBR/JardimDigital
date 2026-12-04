@@ -64,9 +64,16 @@ Cookie: sessao=az7
 
 Se a loja tiver a ficha em português do Brasil, essa é a primeira opção do aplicativo. Se tiver apenas uma versão genérica em português, ela também serve. O servidor considera a preferência junto com as versões que realmente tem. [RFC 9110, pesos e preferências de idioma](https://www.rfc-editor.org/rfc/rfc9110.html#section-12.4.2) · [RFC 5646, etiquetas de idioma](https://www.rfc-editor.org/rfc/rfc5646.html)
 
-### Quando entram as credenciais
+### Cookie e Authorization são cabeçalhos diferentes
 
-Para um pedido que exige login, o cliente pode enviar [[glossario/authorization|Authorization]]. Por exemplo, numa chamada para consultar a conta, `Authorization: Bearer demo-42` apresenta o [[glossario/token|token]] fictício `demo-42`. `Bearer` é o nome da forma de apresentar essa [[glossario/credencial|credencial]]. O servidor a verifica para [[glossario/autenticacao|autenticar]] o cliente. A aula 5.4 detalha Bearer e Basic, que é outra forma de apresentar credenciais.
+No pedido `GET /produtos/42` acima, o aplicativo envia `Cookie: sessao=az7` para a loja reconhecer a sessão. O exemplo com [[glossario/authorization|Authorization]] é **outro pedido**, para uma [[glossario/api|API]] que exige um [[glossario/token|token]] para consultar a conta.
+
+| Cabeçalho enviado | O que o servidor faz neste exemplo |
+| --- | --- |
+| `Cookie: sessao=az7` | Lê o valor `az7` do cookie `sessao` e procura a sessão correspondente. |
+| `Authorization: Bearer demo-42` | Lê o token fictício `demo-42` apresentado como [[glossario/bearer\|Bearer]] e verifica se ele dá acesso à conta. |
+
+Os dois campos podem aparecer no mesmo pedido. O servidor segue as regras daquela rota para decidir quais campos usar. A aula 5.4 detalha Bearer e Basic, duas formas de apresentar credenciais em `Authorization`.
 
 ## A resposta da loja
 
