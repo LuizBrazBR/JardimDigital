@@ -73,7 +73,9 @@ No pedido `GET /produtos/42` acima, o aplicativo envia `Cookie: sessao=az7` para
 | `Cookie: sessao=az7` | Lê o valor `az7` do cookie `sessao` e procura a sessão correspondente. |
 | `Authorization: Bearer demo-42` | Lê o token fictício `demo-42` apresentado como [[glossario/bearer\|Bearer]] e verifica se ele dá acesso à conta. |
 
-Os dois campos podem aparecer no mesmo pedido. O servidor segue as regras daquela rota para decidir quais campos usar. A aula 5.4 detalha Bearer e Basic, duas formas de apresentar credenciais em `Authorization`.
+Para saber qual cabeçalho enviar para acessar uma conta, siga o que o servidor espera para aquele pedido. Se ele exige o cookie de sessão, envie `Cookie: sessao=az7`. Se a API exige um token Bearer, envie `Authorization: Bearer demo-42`. Colocar `demo-42` dentro de um cookie muda o campo em que o servidor recebe o valor. A API do exemplo procura o token em `Authorization`.
+
+Os dois cabeçalhos podem aparecer juntos. Por exemplo, um aplicativo pode enviar `Authorization: Bearer demo-42` para acessar a conta e `Cookie: idioma=pt-BR` para pedir que o site use o idioma que ele guardou antes. Nesse caso, cada campo tem uma função. A aula 5.4 detalha Bearer e Basic, duas formas de apresentar credenciais em `Authorization`.
 
 ## A resposta da loja
 
