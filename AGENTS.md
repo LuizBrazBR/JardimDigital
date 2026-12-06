@@ -117,3 +117,40 @@ git push origin main
 - [ ] Sem pseudocódigo/Excel; código só em JS/Python (e `curl`, Node nos exemplos de protocolo).
 - [ ] Números e códigos de exemplo conferidos.
 - [ ] Commit, `pull --rebase`, push.
+
+---
+
+# Estudos bíblicos (`content/estudos-biblicos/`)
+
+Quando o Luiz colar um **estudo bíblico** (vídeo, aula, texto) e não uma aula de programação, **ignore as regras de aula acima** (módulos, "N.M", seção "Treine", `curl`/Node, checklist de aula). Valem só as regras desta seção, mais as armadilhas de formatação e a seção "Publicar" acima.
+
+## Formato
+
+- **Nota solta**: um arquivo `content/estudos-biblicos/<slug>.md`, sem módulos e sem número no título. Slug sem acento, minúsculas, hífens. Modelo: `conhecimento-inteligencia-sabedoria.md`.
+- Frontmatter: `title`, `tags` (`biblia` e o assunto, ex.: `sabedoria`, `hebraico`) e `verificado: AAAA-MM-DD` (data em que as fontes foram conferidas).
+- Abra com o que é a nota (qual vídeo/trecho/texto) e uma linha `> ` dizendo em que textos e traduções os versículos foram conferidos.
+- Estrutura usual: **Resumo** (com as suas palavras) → **Checando as fontes** (tabela: afirmação / fonte / confere?) → **O que o original acrescenta** (hebraico/grego, tradição judaica e cristã).
+- Atualize `content/estudos-biblicos/index.md`: liste a nota nova.
+- **Sem seção "Treine".**
+
+## Fontes e conferência
+
+- **Confira os versículos na web**, não de memória (Sefaria para hebraico, Rashi, Talmud; texto em português na Almeida). Se a afirmação do autor não bate com o texto, diga isso na tabela, sem suavizar.
+- Separe sempre **o que o texto diz** do **que o autor ou os intérpretes concluem**.
+- Cite referências no formato `1 Rs 3:12`. Aspas só para trechos realmente conferidos.
+- Resumo com as suas palavras, não copiado. Explique todo termo que a nota usa sem apresentar (ele pergunta).
+
+## Glossário
+
+- Termos hebraicos, gregos ou teológicos que enriquecem a nota ganham entrada em `content/glossario/` e wikilink: `[[glossario/binah|binah]]` (em tabela, escape o pipe: `[[glossario/binah\|binah]]`).
+- Confira antes (`ls content/glossario`); se existir, linke e **expanda** a entrada, sem duplicar.
+- Entrada nova: mesma forma da seção "Glossário" acima (Definição, **De onde vem a palavra**, **Fontes**), com a raiz hebraica/grega explicada e conferida na web. Entradas já existentes de estudos (`binah`, `chokhmah`, `daat`, `keter`) são mais curtas; ao tocar numa delas, complete o que faltar.
+
+## Checklist (estudo bíblico)
+
+- [ ] Nota solta com `title`, `tags`, `verificado`.
+- [ ] Versículos e fontes conferidos na web; divergências do autor apontadas.
+- [ ] Termos novos com wikilink e entrada no glossário (com origem e fontes).
+- [ ] `estudos-biblicos/index.md` atualizado.
+- [ ] Sem `$`, sem markdown em alias de wikilink, pipes escapados em tabela, arquivos em LF.
+- [ ] Commit, `pull --rebase`, push.
