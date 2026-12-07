@@ -7,6 +7,8 @@ title: Content-Type
 
 Pode descrever o que o cliente envia num `POST` ou o que o servidor devolve na resposta. O destinatário usa o tipo para decidir como interpretar os dados. Ver a aula [[programacao/protocolos-da-web/modulo-5/01-headers-o-que-sao-e-para-que-servem|5.1 Headers: o que são e para que servem]].
 
+Ele descreve sempre o corpo da mensagem em que aparece. No mesmo pedido, `Content-Type: application/json` pode descrever o JSON enviado e `Accept: text/plain` pode pedir texto simples na resposta. A [[programacao/protocolos-da-web/modulo-5/02-content-type-e-accept-a-negociacao-de-conteudo|aula 5.2]] mostra os dois campos juntos.
+
 ## De onde vem a palavra
 
 O inglês *content*, “conteúdo”, remonta ao latim *continēre*, “conter”. *Type*, “tipo”, veio do latim *typus*, do grego *týpos*, “marca, modelo”. O nome do campo indica a categoria do conteúdo.
