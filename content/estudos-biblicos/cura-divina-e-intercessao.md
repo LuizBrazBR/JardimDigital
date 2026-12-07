@@ -4,7 +4,7 @@ tags: [biblia, intercessao, cura]
 verificado: 2026-12-06
 ---
 
-Esta nota apresenta o estudo sobre a cura e a [[glossario/intercessao|intercessão]] na Bíblia, em outras tradições antigas e nos registros clínicos. Quem procura uma oração para uma pessoa que mora longe pode ir direto ao [[estudos-biblicos/estudo-cura-espiritual/09-roteiro-de-intercessao|roteiro de intercessão]]. A investigação completa, com onze capítulos, está no [[estudos-biblicos/estudo-cura-espiritual/README|sumário do estudo]].
+Quando alguém que amamos está doente e longe, podemos querer muito estar perto e ter dificuldade até para encontrar palavras. Este estudo reúne histórias de pessoas que levaram esse sofrimento a Deus. A [[glossario/intercessao|intercessão]] é esse pedido feito por outra pessoa. Você pode começar pelo [[estudos-biblicos/estudo-cura-espiritual/09-roteiro-de-intercessao|roteiro de oração]] ou acompanhar as histórias no [[estudos-biblicos/estudo-cura-espiritual/README|estudo completo]].
 
 > Os versículos foram conferidos na Almeida, no hebraico e na JPS pelo Sefaria, e no grego do SBLGNT. As traduções de manuscritos, entrevistas e fontes clínicas estão identificadas por capítulo.
 
@@ -17,9 +17,9 @@ O servo do centurião e o filho do oficial ficam em casa enquanto outra pessoa p
 | Afirmação | Fonte | Confere? |
 |---|---|---|
 | Moisés pede a cura de Miriã em poucas palavras. | Nm 12:13 | Sim. O hebraico repete uma partícula de súplica na frase breve. |
-| Um mioma de grandes dimensões pode regredir. | Kim (2018) e Zhu-ge et al. (2024) | Sim. Os casos documentam por imagem regressões em contexto de pós-parto, ao longo de anos. |
-| Oração à distância demonstrou reduzir miomas grandes. | Testemunhos religiosos, estudos de evolução dos miomas e ensaios sobre oração | Os documentos encontrados não estabelecem essa relação causal. |
+| Alguém pode procurar Jesus por uma pessoa que ficou em casa. | Mt 8:5–13 e Jo 4:46–54 | Sim. As histórias acompanham o pedido de quem se importa com a pessoa ausente. |
+| Quem pede ajuda pode falar também de sua dificuldade de crer. | Mc 9:22–24 | Sim. O pai inclui essa fragilidade no pedido pelo filho. |
 
 ## O que o original acrescenta
 
-Em Mateus, o centurião se descreve como alguém sujeito a autoridade. Ele pede a palavra de Jesus. Em João, o pai do menino aceita a palavra de Jesus antes de encontrar os servos que trazem notícias. Para a aplicação cristã de hoje, ambos os episódios deixam o centro da ação com Jesus. A diferença entre petição, testemunho e conclusão médica é desenvolvida nos capítulos sobre [[estudos-biblicos/estudo-cura-espiritual/06-intercessao-a-distancia|oração à distância]], [[estudos-biblicos/estudo-cura-espiritual/07-miomas-uterinos|miomas]] e [[estudos-biblicos/estudo-cura-espiritual/08-evidencias-cientificas|estudos científicos]].
+Em Mateus, o centurião pede a palavra de Jesus por seu servo. Em João, o pai do menino começa a voltar para casa antes de receber a notícia da melhora. Você pode conhecer essas histórias no capítulo sobre [[estudos-biblicos/estudo-cura-espiritual/06-intercessao-a-distancia|orar por alguém que está longe]]. O capítulo sobre [[estudos-biblicos/estudo-cura-espiritual/07-miomas-uterinos|pedir a cura de um mioma]] leva esse desejo à oração de hoje, com as perguntas que ainda permanecem abertas.

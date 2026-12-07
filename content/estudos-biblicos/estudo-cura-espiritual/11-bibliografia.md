@@ -1,5 +1,5 @@
 ---
-title: Bibliografia comentada e caminhos de verificação
+title: Fontes para continuar a leitura
 tags: [biblia, fontes]
 verificado: 2026-12-06
 ---
@@ -8,14 +8,22 @@ Guia para voltar à passagem, à imagem, ao parecer ou aos números que fundamen
 
 > Base em português na Almeida Revista e Atualizada de 1993, da Sociedade Bíblica do Brasil. A revisão ou língua utilizada em cada comparação está indicada nos capítulos.
 
-## Como a pesquisa foi feita
+## Como usar esta lista
 
-Revisão narrativa encerrada em **6 de dezembro de 2026**. Foram feitas buscas na web por título, autor, sigla de manuscrito e palavras-chave, inclusive buscas dirigidas ao PubMed e ao PubMed Central. Foram consultados textos de comunidades religiosas, traduções e edições acadêmicas, arquivos digitalizados, periódicos e serviços públicos de saúde. Para os casos, procuraram-se registros do acontecimento e da decisão posterior, imagens ou descrição de exames, cronologia e uma fonte com perspectiva diferente quando disponível.
+Cada capítulo traz links perto da história a que se referem. Aqui você pode encontrar novamente o livro, o documento ou o artigo. Nos livros antigos, o capítulo costuma ajudar mais que o número da página, que muda entre edições.
 
-- **Oração.** Combinações de *intercessory prayer*, *remote*, *distant*, *randomized*, *clinical outcomes* e *meta-analysis*. Seguiram-se as referências identificadas pela revisão Cochrane até trabalhos individuais. Resultados de oração presencial só foram usados com essa condição explícita.
-- **Miomas.** Combinações de *uterine fibroid*, *uterine leiomyoma*, *fibromyoma*, *spontaneous regression*, *postpartum*, *ultrasound*, *prayer*, *faith healing* e *case report*, além de buscas por *mioma uterino*, *oração*, *cura*, *exames* e *fibrome utérin*. Foram considerados tanto relatos favoráveis quanto explicações alternativas e exames de seguimento. Uma massa ovariana isolada não foi contada como mioma uterino.
-- **Fontes antigas.** Busca por passagem e identificação de manuscrito, como *4Q242*, *1Q20 XX*, *PGM VII*, *Berakhot 34b*, *De mysteriis II.11* e *Cidade de Deus XXII.8*. As siglas remetem a peças ou textos diferentes. O identificador é melhor que procurar apenas pela expressão moderna *magia divina*.
-- **Limites.** Não houve acesso direto a prontuários privados, lâminas de biópsia ou documentos inéditos. Nem todo link disponibiliza o texto integral. Em López só foi possível conferir o trecho público. Uma entrevista a uma revista, uma edição de fonte antiga e a análise retrospectiva de um arquivo têm graus diferentes de independência. A seleção não seguiu um protocolo de revisão sistemática com triagem exaustiva ou registro prévio.
+Alguns textos estão em inglês ou em outras línguas. Os capítulos do estudo apresentam seu conteúdo em português. Nos artigos, a sigla DOI identifica a publicação e oferece um caminho para encontrá-la.
+
+> [!info]- Como as fontes foram procuradas
+>
+> ## Como a pesquisa foi feita
+>
+> Revisão narrativa encerrada em **6 de dezembro de 2026**. Foram feitas buscas na web por título, autor, sigla de manuscrito e palavras-chave, inclusive buscas dirigidas ao PubMed e ao PubMed Central. Foram consultados textos de comunidades religiosas, traduções e edições acadêmicas, arquivos digitalizados, periódicos e serviços públicos de saúde. Para os casos, procuraram-se registros do acontecimento e da decisão posterior, imagens ou descrição de exames, cronologia e uma fonte com perspectiva diferente quando disponível.
+>
+> - **Oração.** Combinações de *intercessory prayer*, *remote*, *distant*, *randomized*, *clinical outcomes* e *meta-analysis*. Seguiram-se as referências identificadas pela revisão Cochrane até trabalhos individuais. Resultados de oração presencial só foram usados com essa condição explícita.
+> - **Miomas.** Combinações de *uterine fibroid*, *uterine leiomyoma*, *fibromyoma*, *spontaneous regression*, *postpartum*, *ultrasound*, *prayer*, *faith healing* e *case report*, além de buscas por *mioma uterino*, *oração*, *cura*, *exames* e *fibrome utérin*. Foram considerados tanto relatos favoráveis quanto explicações alternativas e exames de seguimento. Uma massa ovariana isolada não foi contada como mioma uterino.
+> - **Fontes antigas.** Busca por passagem e identificação de manuscrito, como *4Q242*, *1Q20 XX*, *PGM VII*, *Berakhot 34b*, *De mysteriis II.11* e *Cidade de Deus XXII.8*. As siglas remetem a peças ou textos diferentes. O identificador é melhor que procurar apenas pela expressão moderna *magia divina*.
+> - **Limites.** Não houve acesso direto a prontuários privados, lâminas de biópsia ou documentos inéditos. Nem todo link disponibiliza o texto integral. Em López só foi possível conferir o trecho público. Uma entrevista a uma revista, uma edição de fonte antiga e a análise retrospectiva de um arquivo têm graus diferentes de independência. A seleção não seguiu um protocolo de revisão sistemática com triagem exaustiva ou registro prévio.
 
 ## Textos bíblicos, idiomas e traduções
 
