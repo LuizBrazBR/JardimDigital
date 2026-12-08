@@ -5,9 +5,11 @@ title: Cache
 > [!abstract] Definição
 > **Uma cópia guardada de algo que já foi buscado, para não precisar buscar de novo.** O navegador guarda no cache imagens, estilos e scripts que já baixou, e usa a cópia na próxima vez.
 
-Com o cache, a página abre mais rápido e o [[glossario/servidor|servidor]] recebe menos pedidos. Quem diz por quanto tempo uma cópia vale é o servidor, num cabeçalho da [[glossario/resposta|resposta]], como o `cache-control: max-age=600`, "pode guardar por 10 minutos". Ver a aula [[programacao/protocolos-da-web/modulo-1/03-o-papel-do-navegador-e-do-servidor|1.3 O papel do navegador e do servidor]].
+Com o cache, a página pode abrir mais rápido e o [[glossario/servidor|servidor]] receber menos pedidos. O servidor orienta a reutilização num cabeçalho da [[glossario/resposta|resposta]]: `Cache-Control: max-age=600` permite reutilizar uma resposta com idade inferior a 10 minutos, respeitando as demais regras. O fim desse prazo não exige apagar a cópia; ela pode servir à revalidação. Ver a aula [[programacao/protocolos-da-web/modulo-1/03-o-papel-do-navegador-e-do-servidor|1.3 O papel do navegador e do servidor]].
 
 Quando uma resposta guardada precisa ser conferida, o navegador pode consultar o servidor. Um `304 Not Modified` confirma que ele pode usar o corpo já guardado. Ver a aula [[programacao/protocolos-da-web/modulo-4/03-3xx-redirecionamentos|4.3 3xx: redirecionamentos]].
+
+Um cache privado atende a um usuário; um compartilhado pode atender a vários. As regras e a conferência passo a passo estão na aula [[programacao/protocolos-da-web/modulo-5/03-cache-cache-control-etag-e-o-304|5.3 Cache: Cache-Control, ETag e o 304]].
 
 ## De onde vem a palavra
 
