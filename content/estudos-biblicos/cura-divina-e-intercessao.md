@@ -4,7 +4,7 @@ tags: [biblia, intercessao, cura]
 verificado: 2026-12-06
 ---
 
-Quando alguém que amamos está doente e longe, podemos querer muito estar perto e ter dificuldade até para encontrar palavras. Este estudo reúne histórias de pessoas que levaram esse sofrimento a Deus. A [[glossario/intercessao|intercessão]] é esse pedido feito por outra pessoa. Você pode começar pelo [[estudos-biblicos/estudo-cura-espiritual/09-roteiro-de-intercessao|roteiro de oração]] ou acompanhar as histórias no [[estudos-biblicos/estudo-cura-espiritual/README|estudo completo]].
+Quando alguém que amamos está doente e longe, podemos querer muito estar perto e ter dificuldade até para encontrar palavras. Este estudo reúne histórias de pessoas que levaram esse sofrimento a Deus. A [[glossario/intercessao|intercessão]] é esse pedido feito por outra pessoa. Você pode começar pelo [[estudos-biblicos/estudo-cura-espiritual/09-roteiro-de-intercessao|roteiro de oração]] ou acompanhar as histórias no [[estudos-biblicos/estudo-cura-espiritual/index|estudo completo]].
 
 > Os versículos foram conferidos na Almeida, no hebraico e na JPS pelo Sefaria, e no grego do SBLGNT. As traduções de manuscritos, entrevistas e fontes clínicas estão identificadas por capítulo.
 
