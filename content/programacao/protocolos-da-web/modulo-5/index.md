@@ -10,4 +10,4 @@ O módulo 4 mostrou como o código de status comunica o resultado de um pedido. 
 2. [[programacao/protocolos-da-web/modulo-5/02-content-type-e-accept-a-negociacao-de-conteudo|Content-Type e Accept: a negociação de conteúdo]]
 3. [[programacao/protocolos-da-web/modulo-5/03-cache-cache-control-etag-e-o-304|Cache: Cache-Control, ETag e o 304]]
 4. [[programacao/protocolos-da-web/modulo-5/04-authorization-bearer-e-basic|Authorization: Bearer e Basic]]
-5. Cookies, sessão e uma introdução a CORS
+5. [[programacao/protocolos-da-web/modulo-5/05-cookies-sessao-e-uma-introducao-a-cors|Cookies, sessão e uma introdução a CORS]]
