@@ -13,6 +13,10 @@ O cliente apresenta o token de acesso em consultas à API. Quando precisa de out
 
 Na [[glossario/rotacao-de-token|rotação]], o serviço emite um novo token de renovação e invalida o anterior; o cliente substitui o valor antigo pelo novo. Por exemplo: usa `renovacao-1` uma vez e guarda `renovacao-2` para a próxima renovação. Essa troca também acontece sem pedir outro login. *Refresh*, em inglês, significa renovar ou atualizar. Ver o processo completo na [[programacao/protocolos-da-web/modulo-5/04-authorization-bearer-e-basic|aula 5.4]]. [RFC 6749, renovação](https://www.rfc-editor.org/rfc/rfc6749.html#section-6) · [RFC 9700, rotação](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2)
 
+Ter dois tokens não garante que apenas um será roubado. Se ambos ficam num armazenamento que o invasor consegue ler, ambos podem vazar. A separação ajuda quando limita a exposição: o token de acesso acompanha as consultas à API; o refresh token vai somente ao serviço emissor para renovar. Se alguém consegue copiar e usar também o refresh token, o prazo curto do acesso, sozinho, não impede novos acessos. [RFC 6749, papéis dos tokens](https://www.rfc-editor.org/rfc/rfc6749.html#section-1.5)
+
+Uma assinatura permite detectar alterações no conteúdo de um token, mas uma cópia intacta continua com a assinatura válida. O serviço ainda precisa verificar validade, permissões e demais restrições. Ver [[glossario/jwt|JWT]].
+
 ## De onde vem a palavra
 
 Do inglês antigo *tācn*, "sinal, símbolo", parente do alemão *Zeichen*, "sinal". Em inglês, *token* ficou para "sinal", "ficha" e "prova de algo", como a ficha de metrô. Em redes, é o valor que serve de prova de que você tem permissão.

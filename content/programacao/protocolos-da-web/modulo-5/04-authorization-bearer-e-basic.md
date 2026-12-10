@@ -260,6 +260,40 @@ O token de renovação pode expirar ou ser **revogado**, isto é, invalidado pel
 >
 > Por isso o refresh token precisa ser protegido: se alguém conseguir roubá-lo e usá-lo, poderá pedir novos tokens de acesso. Se ele também vencer ou for invalidado, pode ser necessário fazer login novamente. Cada serviço define os prazos e as condições para aceitar a renovação.
 
+### Se roubarem um token, não conseguem roubar o outro?
+
+**Podem conseguir, sim. Se os dois estiverem no mesmo armazenamento e o invasor conseguir ler tudo ali, ele pode copiar os dois. Ter dois tokens, por si só, não impede esse roubo.** O nome “token” também não determina onde nem como cada valor é guardado.
+
+A vantagem depende de **por onde cada token passa e de como cada um é protegido**. Neste exemplo:
+
+| Requisição | Token apresentado | Quem o recebe |
+| --- | --- | --- |
+| Consultar `/pedidos` | `acesso-ana-1` | A API que entrega os pedidos. |
+| Pedir outro acesso em `/renovar` | `renovacao-ana-1` | O serviço que emite tokens. |
+
+No OAuth, o refresh token é apresentado ao serviço emissor; ele não acompanha as consultas aos recursos da API. Assim, se uma falha na API de pedidos expuser o token recebido naquela consulta, esse vazamento pode revelar **só o token de acesso**. O refresh token não foi enviado para ela. São papéis diferentes, mesmo quando a implementação os reúne no mesmo sistema. [RFC 6749, token de renovação](https://www.rfc-editor.org/rfc/rfc6749.html#section-1.5)
+
+Compare três situações:
+
+| O que o invasor consegue copiar e usar | O que acontece |
+| --- | --- |
+| Só o token de acesso | Consegue exercer as permissões daquele token até ele vencer ou ser invalidado. Sem outra credencial aceita, não consegue renová-lo. |
+| O token de acesso e o refresh token | Pode continuar obtendo acessos enquanto o serviço aceitar a renovação. O prazo curto do acesso, sozinho, não encerra esse ataque. |
+| O armazenamento onde o aplicativo guardou os dois, com permissão para ler ambos | A separação em dois valores não impede que ambos sejam roubados. É preciso proteger esse armazenamento e o uso da renovação. |
+
+Uma aplicação também pode manter o refresh token no seu servidor e enviar apenas o necessário ao navegador. Outra pode guardar ambos no dispositivo do usuário. **Não dá para concluir que ficam guardados da mesma forma só porque ambos são tokens:** é preciso conhecer a implementação.
+
+> [!info] Assinar o token impede usar uma cópia roubada?
+> **A assinatura permite verificar alterações no token; ela não impede que alguém apresente uma cópia intacta.** Pense num JWT assinado que identifica Ana: mudar o nome para Bruno faz a verificação falhar; copiar o JWT de Ana inteiro preserva a assinatura válida. Se o serviço o aceita como Bearer, essa cópia pode ser usada dentro das regras de validade e permissão.
+>
+> Nem todo token é JWT ou tem assinatura. Ele também pode ser um valor aleatório que o servidor consulta. Formato, assinatura e armazenamento são decisões diferentes. Ver [[glossario/jwt|JWT]] e [[glossario/assinatura-digital|assinatura digital]]. [RFC 7519, formato JWT](https://www.rfc-editor.org/rfc/rfc7519.html#section-3)
+
+### E a rotação resolve o roubo dos dois?
+
+Ela pode ajudar a **detectar a reutilização**, mas não garante que o primeiro uso da cópia roubada será impedido. Exemplo: o invasor usa `renovacao-ana-1` antes do aplicativo e recebe novos tokens. Depois, o aplicativo apresenta o mesmo `renovacao-ana-1`, já invalidado. O servidor detecta essa reutilização e pode bloquear as renovações relacionadas; não sabe, só por essa repetição, qual dos dois era o invasor. O acesso emitido antes dessa detecção pode continuar válido até vencer ou ser invalidado por outro mecanismo. [RFC 9700, proteção e rotação](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2)
+
+Portanto, o refresh token permite continuar sem repetir o login. A validade curta reduz o tempo de uso de um **token de acesso vazado isoladamente**. Para proteger contra o roubo do refresh token, o serviço precisa combinar armazenamento protegido e controles sobre a renovação; simplesmente criar um segundo token não basta.
+
 ## Comparando os dois esquemas
 
 | Aspecto | Basic | Bearer |
