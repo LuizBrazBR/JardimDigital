@@ -43,7 +43,7 @@ Resumos das aulas do curso de Protocolos da Web, a trilha que veio depois da [[p
 1. [[programacao/protocolos-da-web/modulo-5/01-headers-o-que-sao-e-para-que-servem|Headers: o que são e para que servem]]
 2. [[programacao/protocolos-da-web/modulo-5/02-content-type-e-accept-a-negociacao-de-conteudo|Content-Type e Accept: a negociação de conteúdo]]
 3. [[programacao/protocolos-da-web/modulo-5/03-cache-cache-control-etag-e-o-304|Cache: Cache-Control, ETag e o 304]]
-4. Authorization: Bearer e Basic
+4. [[programacao/protocolos-da-web/modulo-5/04-authorization-bearer-e-basic|Authorization: Bearer e Basic]]
 5. Cookies, sessão e uma introdução a CORS
 
 ## Módulo 6 – JSON e formatos de dados
