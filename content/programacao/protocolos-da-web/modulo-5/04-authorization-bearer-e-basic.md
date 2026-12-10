@@ -231,7 +231,20 @@ Aceita a renovação, o servidor pode responder com `200` e este corpo:
 
 O cliente passa a usar `acesso-ana-2` e repete a consulta recusada com `Authorization: Bearer acesso-ana-2`.
 
-Neste exemplo há **rotação do token de renovação**: o servidor emite `renovacao-ana-2` e invalida `renovacao-ana-1`. O cliente substitui o valor antigo pelo novo. O servidor mantém a relação entre os valores para detectar o reaproveitamento indevido de uma credencial antiga. A política depende do serviço. [RFC 9700, rotação](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2)
+### O que significa rotação?
+
+**Rotação é substituir o token de renovação usado por um novo e invalidar o anterior.** Neste exemplo, o servidor faz duas coisas na mesma resposta:
+
+| O que é trocado | Valor anterior | Valor novo | Para que serve o novo |
+| --- | --- | --- | --- |
+| Token de acesso | `acesso-ana-1` | `acesso-ana-2` | Consultar `/pedidos`. |
+| Token de renovação | `renovacao-ana-1` | `renovacao-ana-2` | Pedir outro token de acesso na próxima renovação. |
+
+O aplicativo guarda `renovacao-ana-2` no lugar de `renovacao-ana-1`. Na próxima renovação, apresenta o valor novo. **Você continua usando o aplicativo sem fazer outro login; essa troca acontece entre o aplicativo e o servidor.**
+
+Voltando à portaria: seria como entregar o comprovante usado para obter o crachá e receber outro comprovante para a próxima vez. O antigo deixa de ser aceito. A comparação ajuda a entender a substituição; tokens digitais podem ser copiados, ao contrário de entregar um único papel.
+
+Usa-se a [[glossario/rotacao-de-token|rotação de token]] para ajudar a detectar o uso de cópias roubadas: se o aplicativo já usou `renovacao-ana-1` e alguém o apresenta novamente, o servidor identifica a reutilização de um valor invalidado. Ele pode bloquear as próximas renovações e exigir uma nova autorização. Rotação é uma medida de proteção adotada pelo serviço; obter outro token de acesso não exige, por si só, trocar também o token de renovação. [RFC 9700, rotação](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2)
 
 ### 5. A renovação também pode falhar
 
@@ -241,7 +254,11 @@ O token de renovação pode expirar ou ser **revogado**, isto é, invalidado pel
 > O token de acesso é como um crachá com prazo curto. A credencial de renovação é como um comprovante aceito pela portaria para emitir outro crachá sem conferir novamente o documento original. Se o comprovante também deixa de ser aceito, é preciso refazer a identificação inicial. A analogia termina aí: tokens são dados que podem ser copiados, e o servidor precisa verificá-los e protegê-los.
 
 > [!info] Por que usar dois tokens?
-> Um prazo curto limita por quanto tempo um token de acesso roubado pode ser usado. A renovação permite continuar enquanto o serviço ainda aceita a outra credencial. Por isso o token de renovação também precisa ser protegido: ele permite obter novos acessos. Os prazos e as regras de invalidação dependem do serviço.
+> **O refresh token permite que você continue usando o aplicativo sem fazer login toda vez que o token de acesso vence.** Por exemplo: você faz login às 10h; às 10h15, o acesso vence; o aplicativo usa o refresh token para obter outro acesso, sem pedir sua senha novamente.
+>
+> O prazo curto do token de acesso tem uma finalidade de segurança: se alguém roubar **apenas esse token**, poderá usá-lo somente até ele vencer ou ser invalidado. No exemplo, uma cópia roubada às 10h14 vence às 10h15. O aplicativo legítimo consegue continuar porque tem também o refresh token.
+>
+> Por isso o refresh token precisa ser protegido: se alguém conseguir roubá-lo e usá-lo, poderá pedir novos tokens de acesso. Se ele também vencer ou for invalidado, pode ser necessário fazer login novamente. Cada serviço define os prazos e as condições para aceitar a renovação.
 
 ## Comparando os dois esquemas
 
