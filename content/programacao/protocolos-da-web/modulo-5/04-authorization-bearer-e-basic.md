@@ -171,6 +171,78 @@ Content-Length: 0
 
 Bearer define como apresentar o token; não exige que ele seja um [[glossario/jwt|JWT]], um formato de token que transporta informações. O valor também pode ser aleatório e consultado pelo servidor. O fluxo `/login` acima é uma escolha didática da aplicação: Bearer não determina o endereço nem as etapas de obtenção do token. [RFC 6750, apresentação e erros](https://www.rfc-editor.org/rfc/rfc6750.html#section-2.1)
 
+## Renovação: obter outro token sem digitar a senha novamente
+
+O **token de acesso** serve para consultar recursos, como `/pedidos`. O **token de renovação**, também chamado *refresh token*, serve para solicitar outro token de acesso ao serviço que emite tokens. São credenciais diferentes, explicadas também na entrada de [[glossario/token|token]].
+
+Use renovação quando a aplicação oferecer esse mecanismo e quiser manter o acesso após o vencimento do token de acesso, sem pedir a senha a cada vez. Emitir outro token não torna o antigo válido novamente. Nem toda aplicação emite tokens de renovação. [Auth0, tokens de renovação](https://auth0.com/docs/secure/tokens/refresh-tokens)
+
+### 1. O login entrega duas credenciais
+
+Vamos ampliar o exemplo anterior: após validar o login, esta API fictícia poderia responder com `200` e o seguinte **corpo JSON**. Aqui mostramos apenas o corpo:
+
+```json
+{
+  "token": "acesso-ana-1",
+  "expires_in": 900,
+  "refresh_token": "renovacao-ana-1"
+}
+```
+
+| Campo | Valor | O que significa |
+| --- | --- | --- |
+| `token` | `acesso-ana-1` | Token de acesso, usado em `Authorization: Bearer acesso-ana-1`. |
+| `expires_in` | `900` | Duração do token de acesso em segundos a partir da emissão: 15 minutos. |
+| `refresh_token` | `renovacao-ana-1` | Credencial para solicitar outro token de acesso. |
+
+Os campos são escolhas desta API didática. Outros serviços podem usar outros campos e entregar a credencial de renovação de outra forma. Os valores previsíveis acima servem apenas para acompanhar a troca; não servem como segredos reais.
+
+### 2. O token de acesso vence
+
+Às 10h, o servidor emite `acesso-ana-1` com duração de 15 minutos. Às 10h05, ele ainda pode ser aceito. Às 10h16, já está expirado: a API recusa a consulta com `401` e o desafio Bearer mostrado anteriormente.
+
+O cliente pode renovar antes do vencimento, se conhece o prazo, ou após identificar uma recusa por expiração. Um `401` sozinho não prova que o prazo venceu: a credencial pode estar inválida por outro motivo.
+
+### 3. O cliente pede a renovação
+
+Nesta API, o cliente envia `POST /renovar`, por HTTPS, com este corpo JSON:
+
+```json
+{
+  "refresh_token": "renovacao-ana-1"
+}
+```
+
+Essa credencial vai ao serviço que emite os tokens. Nas consultas a `/pedidos`, o cliente continua apresentando o **token de acesso** no Bearer. O endereço `/renovar` e o uso de JSON são escolhas deste exemplo; cada serviço define seu contrato.
+
+O servidor verifica se a credencial de renovação é válida e se está associada ao cliente autorizado a usá-la. Ter um token de acesso vencido não basta para obter outro. [RFC 6749, renovação](https://www.rfc-editor.org/rfc/rfc6749.html#section-6)
+
+### 4. O servidor entrega novos valores
+
+Aceita a renovação, o servidor pode responder com `200` e este corpo:
+
+```json
+{
+  "token": "acesso-ana-2",
+  "expires_in": 900,
+  "refresh_token": "renovacao-ana-2"
+}
+```
+
+O cliente passa a usar `acesso-ana-2` e repete a consulta recusada com `Authorization: Bearer acesso-ana-2`.
+
+Neste exemplo há **rotação do token de renovação**: o servidor emite `renovacao-ana-2` e invalida `renovacao-ana-1`. O cliente substitui o valor antigo pelo novo. O servidor mantém a relação entre os valores para detectar o reaproveitamento indevido de uma credencial antiga. A política depende do serviço. [RFC 9700, rotação](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2)
+
+### 5. A renovação também pode falhar
+
+O token de renovação pode expirar ou ser **revogado**, isto é, invalidado pelo serviço antes do fim do prazo. Se ele deixou de ser aceito e não há outra forma válida de continuar, o cliente encaminha o usuário para um novo login. Reenviar indefinidamente a mesma credencial recusada não resolve a causa.
+
+> [!example] Trocar o crachá na portaria
+> O token de acesso é como um crachá com prazo curto. A credencial de renovação é como um comprovante aceito pela portaria para emitir outro crachá sem conferir novamente o documento original. Se o comprovante também deixa de ser aceito, é preciso refazer a identificação inicial. A analogia termina aí: tokens são dados que podem ser copiados, e o servidor precisa verificá-los e protegê-los.
+
+> [!info] Por que usar dois tokens?
+> Um prazo curto limita por quanto tempo um token de acesso roubado pode ser usado. A renovação permite continuar enquanto o serviço ainda aceita a outra credencial. Por isso o token de renovação também precisa ser protegido: ele permite obter novos acessos. Os prazos e as regras de invalidação dependem do serviço.
+
 ## Comparando os dois esquemas
 
 | Aspecto | Basic | Bearer |
@@ -235,6 +307,12 @@ Tente responder antes de abrir a resposta, logo abaixo de cada pergunta.
 >
 > > [!success]- Resposta
 > > Bearer permite apresentar a credencial; a aplicação ainda confere as permissões. Nesse cenário, `403 Forbidden` comunica a recusa da ação mesmo com a credencial aceita.
+
+> [!question] 5. Qual token usar depois da renovação?
+> Uma API entregou `acesso-ana-1` e `renovacao-ana-1`. O primeiro expirou. A operação `POST /renovar` aceitou o segundo e devolveu `acesso-ana-2` e `renovacao-ana-2`, invalidando o token de renovação anterior. Qual valor vai no Bearer da próxima consulta a `/pedidos`? Qual fica para uma futura renovação? E se a credencial de renovação também tivesse expirado?
+>
+> > [!success]- Resposta
+> > A consulta usa `Authorization: Bearer acesso-ana-2`. O cliente substitui a credencial de renovação antiga por `renovacao-ana-2`. Se a renovação também foi recusada por expiração e não há outra forma válida de continuar, o usuário precisa fazer login novamente.
 
 ## De onde vêm as palavras
 

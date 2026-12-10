@@ -9,6 +9,10 @@ Um token pode ser um identificador aleatório que o servidor procura num armazen
 
 Um **token de acesso** é o token que o cliente apresenta à API para usar um recurso protegido. No OAuth 2.0, um **refresh token** (token de renovação) é um segundo token que o cliente pode usar para pedir um novo token de acesso ao serviço que os emite. Ver o exemplo de validade na [[programacao/protocolos-da-web/modulo-4/05-5xx-e-a-escolha-do-status-certo|aula 4.5]]. [RFC 6749 — Tokens de acesso e de renovação](https://www.rfc-editor.org/rfc/rfc6749.html#section-1.4)
 
+O cliente apresenta o token de acesso em consultas à API. Quando precisa de outro, pode apresentar o token de renovação ao serviço emissor. Aceita a renovação, usa o novo token de acesso. O token de renovação também pode expirar ou ser revogado, isto é, invalidado pelo serviço. Nesse caso, pode ser necessário fazer login novamente.
+
+Na **rotação**, o serviço emite um novo token de renovação e invalida o anterior; o cliente substitui o valor antigo pelo novo. *Refresh*, em inglês, significa renovar ou atualizar. Ver o processo completo na [[programacao/protocolos-da-web/modulo-5/04-authorization-bearer-e-basic|aula 5.4]]. [RFC 6749, renovação](https://www.rfc-editor.org/rfc/rfc6749.html#section-6) · [RFC 9700, rotação](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14.2)
+
 ## De onde vem a palavra
 
 Do inglês antigo *tācn*, "sinal, símbolo", parente do alemão *Zeichen*, "sinal". Em inglês, *token* ficou para "sinal", "ficha" e "prova de algo", como a ficha de metrô. Em redes, é o valor que serve de prova de que você tem permissão.
