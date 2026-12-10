@@ -294,6 +294,26 @@ Ela pode ajudar a **detectar a reutilização**, mas não garante que o primeiro
 
 Portanto, o refresh token permite continuar sem repetir o login. A validade curta reduz o tempo de uso de um **token de acesso vazado isoladamente**. Para proteger contra o roubo do refresh token, o serviço precisa combinar armazenamento protegido e controles sobre a renovação; simplesmente criar um segundo token não basta.
 
+### Não seria mais simples revogar o token de acesso?
+
+**Sim: usar um token de acesso que o servidor consegue revogar é uma alternativa válida. Nem toda aplicação precisa de refresh token.** A escolha depende de como o serviço verifica o acesso e de como quer manter o usuário conectado.
+
+Revogar e expirar resolvem situações diferentes:
+
+| Medida | Como o acesso termina | Exemplo |
+| --- | --- | --- |
+| Expiração | O prazo definido para aquele token chega ao fim. | Emitido às 10h, ele vence às 10h15 mesmo que ninguém descubra um roubo. |
+| Revogação | O serviço invalida aquele token, por uma ação do usuário ou por uma regra do sistema. | Às 10h04, o usuário pede para encerrar aquele acesso; o serviço o bloqueia antes do vencimento. |
+
+Para a revogação funcionar, a API que recebe o token precisa saber que ele foi bloqueado. Por exemplo: a cada consulta a `/pedidos`, ela consulta um registro que informa se aquele token continua ativo. Quando o serviço o marca como revogado, as próximas verificações o recusam. Em um sistema com vários servidores, essa informação precisa chegar a todos os que aceitam o token; a recusa depende de quando eles recebem ou consultam a atualização. [RFC 7009, implementação](https://www.rfc-editor.org/rfc/rfc7009.html#section-3) · [RFC 7662, consulta do estado do token](https://www.rfc-editor.org/rfc/rfc7662.html#section-2)
+
+Outra possibilidade é a API verificar a assinatura e o vencimento de um JWT sem consultar esse registro a cada pedido. Nesse caso, **marcar o token como revogado em outro lugar não muda o JWT já entregue**: é preciso acrescentar uma verificação de bloqueio ou esperar o vencimento. Tokens curtos limitam essa espera; o refresh token permite ao aplicativo legítimo obter o próximo acesso sem pedir outro login.
+
+Se o serviço mantiver um único token por mais tempo e verificar se ele foi revogado a cada uso, também pode manter o usuário conectado. Porém, **um roubo que ninguém detectou nem levou a algum bloqueio não é encerrado só porque existe a opção de revogar**. Por isso, um serviço pode combinar prazo de validade e revogação, com ou sem refresh token.
+
+> [!info] Revogar o refresh token também revoga os acessos já emitidos?
+> Isso depende da implementação. Bloquear novas renovações não garante, sozinho, que um token de acesso já entregue será recusado imediatamente. O serviço precisa invalidar também os acessos e fazer as APIs reconhecerem essa invalidação, ou aguardar que eles vençam. [RFC 7009, revogação](https://www.rfc-editor.org/rfc/rfc7009.html#section-2.1)
+
 ## Comparando os dois esquemas
 
 | Aspecto | Basic | Bearer |
