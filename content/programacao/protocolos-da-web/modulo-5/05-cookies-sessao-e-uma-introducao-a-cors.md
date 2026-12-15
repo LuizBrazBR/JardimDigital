@@ -165,7 +165,30 @@ O resultado depende de como o código da loja coloca o comentário na página:
 
 Para comentários que só precisam de texto, a aplicação deve inserir o conteúdo como texto. Se ela permitir formatação em HTML, precisa tratar o conteúdo e permitir apenas as marcações e os atributos apropriados antes de exibi-lo. [MDN, prevenção de XSS](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS#defenses_against_xss)
 
-`HttpOnly` dificulta o roubo do valor do cookie por esse código. Porém, o código ainda pode fazer pedidos na página usando a sessão. Use `HttpOnly` como uma proteção adicional e trate corretamente conteúdo recebido de usuários. [MDN, XSS](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS)
+#### “Contexto da página” é a página que a pessoa abriu?
+
+Sim. Neste exemplo, é a página do produto na loja. A seção de comentários faz parte dessa página; ela não limita o código a mexer apenas nos comentários.
+
+1. Um atacante publica o comentário malicioso na loja.
+2. Ana, outra cliente, abre a página do produto no navegador dela.
+3. A loja inclui o comentário na página e, por uma falha, permite que ele seja interpretado como HTML com código executável.
+4. No exemplo da imagem, o navegador tenta carregá-la. Se houver erro e a execução for permitida, executa o JavaScript de `onerror`. Ana não precisa clicar no comentário nem terminar de lê-lo.
+5. Esse código roda no navegador de Ana, como parte da página da loja, com o acesso que o JavaScript dessa página tem. Pode, por exemplo, alterar o conteúdo exibido ou tentar fazer pedidos à loja usando o login de Ana.
+
+**“Contexto da página” descreve onde o código roda e com qual acesso: dentro da página legítima, no navegador de quem a abriu.** O código não fica limitado à seção onde o comentário apareceu. Isso também não lhe dá acesso livre a todos os arquivos do computador ou a todas as outras abas.
+
+> [!info] Então é um ataque interno?
+> Você pode pensar que o código executa “por dentro da página”, mas chamar isso de **ataque interno** pode confundir com um ataque feito por funcionário ou alguém com acesso interno à empresa. Aqui, o atacante pode ser uma pessoa de fora que apenas usou o campo de comentários. A falha da loja permite que o código dela execute na página visitada por outra pessoa.
+>
+> O comentário é uma maneira de introduzir XSS. Outras falhas também podem permitir esse ataque, mesmo em páginas sem comentários. [MDN, XSS](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS)
+
+#### Como pode usar o login sem ler o cookie?
+
+`HttpOnly` impede que o JavaScript da página leia o valor daquele cookie. Porém, o navegador continua enviando o cookie nos pedidos à loja que atendem às regras de envio.
+
+Por exemplo: Ana está conectada, e o código malicioso tenta enviar um pedido para alterar o endereço de entrega. O navegador pode anexar o cookie de login sem revelar seu valor ao código. Se o servidor aceitar a alteração com as informações enviadas e não exigir outra confirmação, a mudança pode acontecer usando o login de Ana.
+
+**Ler o valor do cookie e fazer um pedido acompanhado dele são coisas diferentes.** `HttpOnly` protege a leitura do valor; a aplicação também precisa impedir XSS e conferir as condições para aceitar cada ação. [MDN, gerenciamento de sessões](https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/Session_management)
 
 ### CSRF: pedido induzido por outro site
 
