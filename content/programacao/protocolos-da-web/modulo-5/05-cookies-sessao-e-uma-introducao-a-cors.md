@@ -581,6 +581,35 @@ Sem `Domain`. Sem CORS, pois a origem é a mesma.
 - **CORS**: o JavaScript pode *ler a resposta* de outra origem.
 - **Token CSRF**: o servidor confirma que *o usuário quis* a ação.
 
+### Cabeçalhos de CORS: quem manda cada um
+
+A regra para não se perder: **o navegador pergunta pelo pedido, e a API autoriza pela resposta.** Os cabeçalhos do pedido começam com `Origin` ou `Access-Control-Request-...` (o navegador os escreve sozinho). Os da resposta começam com `Access-Control-Allow-...` (a API os escreve).
+
+| Quem envia | Cabeçalho | O que significa |
+| --- | --- | --- |
+| Navegador (pedido) | `Origin` | De qual origem veio a página que faz o pedido. |
+| Navegador (preflight) | `Access-Control-Request-Method` | "Posso enviar este método (`POST`, `PUT`...)?" |
+| Navegador (preflight) | `Access-Control-Request-Headers` | "Posso usar estes cabeçalhos (`content-type`, `authorization`...)?" |
+| API (resposta) | `Access-Control-Allow-Origin` | Qual origem pode ler a resposta (uma origem ou `*`). |
+| API (resposta ao preflight) | `Access-Control-Allow-Methods` | Quais métodos são permitidos. |
+| API (resposta ao preflight) | `Access-Control-Allow-Headers` | Quais cabeçalhos do pedido são permitidos. |
+| API (resposta) | `Access-Control-Allow-Credentials: true` | Pode compartilhar a resposta de um pedido com cookies. Exige origem explícita. |
+| API (resposta) | `Vary: Origin` | A resposta muda conforme a origem; caches devem considerar isso. |
+| API (resposta ao preflight) | `Access-Control-Max-Age` | Por quantos segundos o navegador pode guardar essa autorização, sem repetir o `OPTIONS`. |
+
+`credentials: "include"` **não é um cabeçalho**: é uma opção do `fetch` no código da página, que faz o navegador anexar os cookies.
+
+Veja o par de perguntas e respostas de um preflight:
+
+```
+Navegador → API:  Access-Control-Request-Method: POST
+                  Access-Control-Request-Headers: content-type
+API → Navegador:  Access-Control-Allow-Methods: POST
+                  Access-Control-Allow-Headers: Content-Type
+```
+
+Cada `Request` do navegador tem uma `Allow` correspondente na API. Se faltar a `Allow`, o navegador não envia o pedido principal.
+
 > [!warning] A confusão mais comum
 > **`SameSite` e CORS não se substituem.** `SameSite` decide se o cookie **viaja**; CORS decide se o JavaScript **lê** a resposta. Num front em `app.` chamando `api.`, o cookie pode viajar (mesmo site) e, ainda assim, a leitura falhar (origem diferente).
 
