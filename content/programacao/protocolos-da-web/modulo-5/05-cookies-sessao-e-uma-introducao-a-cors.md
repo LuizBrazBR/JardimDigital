@@ -115,6 +115,39 @@ A diferença é o alcance dos nomes de destino. Considere somente essa regra na 
 
 O servidor `app.loja.example` pode escolher `Domain=loja.example`, mas não `Domain=outra.example` nem `Domain=api.loja.example`. O navegador rejeita essa tentativa: o nome escolhido precisa ser o próprio nome do servidor ou um domínio acima dele que seja permitido para cookies. Sufixos públicos, como `com.br`, também não servem para compartilhar cookies entre todos os seus domínios. [MDN, Domain](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#domaindomain-value)
 
+### Domain e Path olham o destino, não a página
+
+**`Domain` e `Path` são comparados com o endereço para onde o pedido vai. A página que fez o pedido não entra nessa conta.**
+
+Exemplo: o cookie foi definido por `api.loja.example`, sem `Domain` e com `Path=/`. A página aberta é `https://app.loja.example`, e o JavaScript dela faz:
+
+```js
+fetch("https://api.loja.example/pedidos", { credentials: "include" })
+```
+
+O navegador pergunta: "o **destino** `api.loja.example/pedidos` combina com esse cookie?" Combina: o host é o mesmo que o definiu, e o caminho está dentro de `/`. O cookie vai. Que a página esteja em `app.` não muda nada.
+
+| Pedido | Destino | Cookie sem `Domain`, definido por `api.` |
+| --- | --- | --- |
+| `fetch` da página `app.` para a API | `api.loja.example` | **Vai.** |
+| Navegador abrindo a página `app.loja.example` | `app.loja.example` | Não vai: outro host. |
+
+Por isso, **se só a API usa o cookie, não use `Domain`**. Ele só é necessário quando `app.` também precisa receber o cookie.
+
+O `Path` funciona do mesmo jeito: é comparado com o **caminho do destino**, e não com o caminho da página. Com `Path=/conta`:
+
+| Caminho do destino | O cookie vai? |
+| --- | --- |
+| `/conta` | Sim. |
+| `/conta/perfil` | Sim: está dentro de `/conta`. |
+| `/contabil` | Não: o nome só começa igual, não é um caminho dentro de `/conta`. |
+| `/produtos` | Não. |
+
+Uma página em `/produtos` pode fazer um `fetch` para `/conta/perfil`, e o cookie vai, porque o destino está dentro de `/conta`.
+
+> [!warning] Cuidado: sem Path, o padrão pode surpreender
+> Se o `Set-Cookie` não tiver `Path`, o navegador usa como caminho a "pasta" da URL que o definiu. Um login em `/api/Auth/login` sem `Path` gera um cookie restrito a `/api/Auth`, e ele **não vai** para `/api/Cidade`. Para um cookie de login, declare `Path=/` explicitamente.
+
 > [!example] O comprovante e as unidades da loja
 > Retomando o guarda-volumes: imagine que o comprovante indique em quais unidades ele é aceito. Sem `Domain`, apenas a unidade que o emitiu; com `Domain=loja.example`, as unidades cujos nomes estão dentro desse domínio.
 >
