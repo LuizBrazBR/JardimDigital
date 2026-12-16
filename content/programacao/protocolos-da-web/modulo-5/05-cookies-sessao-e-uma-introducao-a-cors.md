@@ -450,6 +450,28 @@ No CSRF, o atacante está **fora** da página e depende do cookie automático. `
 
 Esta aula junta várias peças que se parecem. Para não confundir, **não decore os nomes: decore a pergunta que cada peça responde.** Toda vez que algo não funcionar, descubra primeiro qual pergunta está falhando.
 
+### A regra principal
+
+> [!tip] Decore isto
+> **Pedido com cookie: precisa passar em três regras. Pedido sem cookie: só o CORS importa, e só se for entre origens.**
+
+Cada peça tem uma única responsabilidade:
+
+| Peça | Pergunta que responde | Vale para |
+| --- | --- | --- |
+| `SameSite` | O cookie vai, dado o **contexto** do pedido (mesmo site ou outro)? | Só cookies |
+| `Domain` e `Path` | O cookie vai para **este destino**? | Só cookies |
+| CORS | O JavaScript pode **ler a resposta** de outra origem? | Todo pedido entre origens |
+
+| Tipo de pedido | `SameSite` | `Domain` e `Path` | CORS |
+| --- | --- | --- | --- |
+| Cookie, mesma origem | Passa (mesmo site) | Sim | Não precisa |
+| Cookie, origem diferente | Sim | Sim | Sim, com credenciais (`credentials: "include"`) |
+| Token no `Authorization`, origem diferente | Ignora | Ignora | Sim (e o preflight) |
+| Qualquer pedido, mesma origem, sem cookie | Ignora | Ignora | Não precisa |
+
+**Em dúvida, pergunte primeiro: "tem cookie no pedido?"** Se não tem, esqueça `SameSite`, `Domain` e `Path`.
+
 ### As quatro perguntas
 
 | Pergunta | Quem responde | Peça que controla |
