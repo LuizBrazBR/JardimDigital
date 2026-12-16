@@ -412,7 +412,7 @@ Com a aprovação, o navegador envia o `POST`. **A resposta ao próprio POST tam
 
 Em um pedido JavaScript entre origens com cookies, há condições diferentes a cumprir:
 
-1. O código da página precisa solicitar o uso de credenciais em pedidos entre origens, pela configuração da ferramenta de requisições utilizada.
+1. O código da página precisa solicitar o uso de credenciais em pedidos entre origens, pela configuração da ferramenta de requisições utilizada. No `fetch`, é `credentials: "include"`; no axios, `withCredentials: true`. **Por padrão, um pedido entre origens não leva cookie**, mesmo que o cookie permita o envio.
 2. O cookie precisa permitir o envio ao destino, conforme domínio, caminho, `Secure`, `SameSite` e políticas do navegador.
 3. Para compartilhar a resposta com credenciais, a API precisa responder com a origem explícita e com `Access-Control-Allow-Credentials: true`.
 
@@ -424,7 +424,27 @@ Vary: Origin
 
 `true` significa que o servidor permite compartilhar a resposta num pedido com credenciais. Nesse caso, `Access-Control-Allow-Origin: *` não serve: o asterisco significa qualquer origem, e a regra exige uma origem explícita. O servidor deve conferir uma lista de origens permitidas antes de devolver essa autorização.
 
+Sem credenciais, `Access-Control-Allow-Origin: *` é válido e comum em APIs públicas. O que não se combina é `*` com cookies. Mesmo com `*`, o cabeçalho `Authorization` precisa ser listado em `Access-Control-Allow-Headers`: o `*` não o cobre.
+
 Se o cookie foi definido por `api.loja.example` sem `Domain`, ele pode acompanhar um pedido **para a API**; não precisa ser compartilhado com `app.loja.example`. Esses endereços já pertencem ao mesmo site, embora CORS seja necessário por terem origens diferentes. Um preflight comum não leva o cookie de sessão. [MDN, CORS e credenciais](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS#requests_with_credentials)
+
+## Cookie ou token no localStorage: o que muda?
+
+Um cookie é anexado **pelo navegador**. Um token guardado no localStorage é lido **pelo seu JavaScript**, que o coloca no `Authorization` (aula 5.4). Essa diferença muda os riscos:
+
+| | Cookie de sessão | Token no localStorage |
+| --- | --- | --- |
+| Quem anexa a credencial ao pedido | O navegador, automaticamente. | O seu JavaScript. |
+| `SameSite` se aplica? | Sim. | Não: só vale para cookies. |
+| CSRF é um risco? | Sim. O navegador anexa o cookie em pedidos vindos de outro site. | Não. Um site atacante não consegue fazer o navegador anexar o token. |
+| XSS consegue ler o valor? | Não, com `HttpOnly`. | Sim: não existe um `HttpOnly` para localStorage. |
+| CORS se aplica? | Sim. | Sim. O `Authorization` também dispara preflight. |
+
+Um JWT guardado **em cookie** volta a ter o risco de CSRF: o formato do token e o lugar onde ele fica são decisões separadas.
+
+### Por que XSS é mais poderoso que CSRF?
+
+No CSRF, o atacante está **fora** da página e depende do cookie automático. `SameSite` e o token CSRF o barram. No XSS, o código roda **dentro** da página: ele tem o acesso do seu próprio JavaScript. Por isso pode ler o token CSRF no formulário, fazer pedidos de mesma origem e ler as respostas. **O XSS derruba as defesas contra CSRF.** Com o token no localStorage, ele também o rouba e o usa de fora, enquanto o token valer.
 
 ## Cola de decisão: o que usar e quando
 
@@ -455,7 +475,7 @@ Um pedido pode passar numa pergunta e falhar em outra. Por isso são peças sepa
 | Que **vários subdomínios** (`app.` e `api.`) recebam o mesmo cookie | `Domain=loja.example` | Sem `Domain`, só o host que definiu recebe. |
 | Que o cookie vá só para um host | **Não use** `Domain` | É o mais seguro e o padrão. |
 | Que a página em `app.` **leia** respostas da API em `api.` | CORS: `Access-Control-Allow-Origin: https://app.loja.example` | Origens diferentes, mesmo sendo do mesmo site. |
-| Que essa leitura **inclua cookie** | CORS com `Access-Control-Allow-Credentials: true`, origem explícita (nunca `*`), mais `credentials: "include"` no código | Pergunta 1 e 2 juntas. |
+| Que essa leitura **inclua cookie** | CORS com `Access-Control-Allow-Credentials: true`, origem explícita (`*` não vale com cookies), mais `credentials: "include"` no código | Pergunta 1 e 2 juntas. |
 | Que a API aceite `POST` com JSON de outra origem | Responder o preflight (`Allow-Methods` e `Allow-Headers`) | O navegador consulta antes de enviar. |
 | Evitar que um site de fora force uma ação com o login do usuário | `SameSite` e token contra CSRF | CORS **não** resolve isso. |
 | Evitar que comentários virem código | Inserir como texto ou sanitizar o HTML | `HttpOnly` não impede XSS, só a leitura do cookie. |
