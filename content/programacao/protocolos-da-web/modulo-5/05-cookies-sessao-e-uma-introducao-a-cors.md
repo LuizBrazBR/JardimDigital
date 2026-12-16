@@ -426,6 +426,87 @@ Vary: Origin
 
 Se o cookie foi definido por `api.loja.example` sem `Domain`, ele pode acompanhar um pedido **para a API**; não precisa ser compartilhado com `app.loja.example`. Esses endereços já pertencem ao mesmo site, embora CORS seja necessário por terem origens diferentes. Um preflight comum não leva o cookie de sessão. [MDN, CORS e credenciais](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS#requests_with_credentials)
 
+## Cola de decisão: o que usar e quando
+
+Esta aula junta várias peças que se parecem. Para não confundir, **não decore os nomes: decore a pergunta que cada peça responde.** Toda vez que algo não funcionar, descubra primeiro qual pergunta está falhando.
+
+### As quatro perguntas
+
+| Pergunta | Quem responde | Peça que controla |
+| --- | --- | --- |
+| 1. O cookie **vai** para esse destino? | Navegador | `Domain`, `Path`, `Secure`, `SameSite` |
+| 2. O JavaScript pode **ler** a resposta? | Navegador | CORS (`Access-Control-Allow-Origin`) |
+| 3. O JavaScript pode **ler o valor** do cookie? | Navegador | `HttpOnly` |
+| 4. O servidor **aceita** essa ação? | Servidor | Sessão, permissões, token contra CSRF |
+
+Um pedido pode passar numa pergunta e falhar em outra. Por isso são peças separadas.
+
+### "Se eu quero X, uso Y"
+
+| Se eu quero... | Uso... | Porque... |
+| --- | --- | --- |
+| Que JavaScript da página não consiga roubar o cookie de login | `HttpOnly` | Responde à pergunta 3. |
+| Que o cookie nunca viaje em HTTP puro | `Secure` | Só envia por HTTPS. |
+| Que o cookie dure um tempo definido | `Max-Age` (ou `Expires`) | Sem eles, é cookie de sessão do navegador. |
+| Que o cookie vá só para a parte `/conta` do servidor | `Path=/conta` | Mas não é barreira de segurança. |
+| Que o cookie **não** acompanhe formulários e pedidos vindos de outros sites | `SameSite=Lax` | Reduz CSRF. É o padrão para login. |
+| Que o cookie nem acompanhe quem chega por link externo | `SameSite=Strict` | Mais restrito; o login "some" na chegada. |
+| Que o cookie funcione dentro de outro site (página incorporada, front em domínio diferente da API) | `SameSite=None; Secure` | É a única forma de liberar o envio entre sites. |
+| Que **vários subdomínios** (`app.` e `api.`) recebam o mesmo cookie | `Domain=loja.example` | Sem `Domain`, só o host que definiu recebe. |
+| Que o cookie vá só para um host | **Não use** `Domain` | É o mais seguro e o padrão. |
+| Que a página em `app.` **leia** respostas da API em `api.` | CORS: `Access-Control-Allow-Origin: https://app.loja.example` | Origens diferentes, mesmo sendo do mesmo site. |
+| Que essa leitura **inclua cookie** | CORS com `Access-Control-Allow-Credentials: true`, origem explícita (nunca `*`), mais `credentials: "include"` no código | Pergunta 1 e 2 juntas. |
+| Que a API aceite `POST` com JSON de outra origem | Responder o preflight (`Allow-Methods` e `Allow-Headers`) | O navegador consulta antes de enviar. |
+| Evitar que um site de fora force uma ação com o login do usuário | `SameSite` e token contra CSRF | CORS **não** resolve isso. |
+| Evitar que comentários virem código | Inserir como texto ou sanitizar o HTML | `HttpOnly` não impede XSS, só a leitura do cookie. |
+
+### Qual erro, qual peça?
+
+| Sintoma | Provável causa | Onde mexer |
+| --- | --- | --- |
+| Erro de CORS no console, mas a Network mostra `200` | A API não mandou `Access-Control-Allow-Origin` para essa origem | Servidor: CORS |
+| Erro de CORS dizendo que `*` não vale com credenciais | Usou `*` junto de cookies | Servidor: origem explícita + `Allow-Credentials` |
+| Falha no `OPTIONS` antes do `POST` | Preflight sem `Allow-Methods` ou `Allow-Headers` | Servidor: responder o preflight |
+| A resposta chega, mas o cookie não foi no pedido | `SameSite`, `Domain`, `Path`, `Secure`, ou faltou `credentials: "include"` | Cookie e código da página |
+| O cookie aparece em **Application**, mas o servidor não reconhece o login | A sessão expirou ou foi invalidada no servidor | Servidor: sessão |
+| Link externo abre a loja "deslogada" | `SameSite=Strict` | Trocar por `Lax` |
+| O JavaScript não consegue ler `document.cookie` | `HttpOnly` funcionando como deveria | Nada a corrigir |
+
+### Receitas prontas
+
+**Login simples: a página e o servidor estão no mesmo host.**
+
+```http
+Set-Cookie: sessao=...; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600
+```
+
+Sem `Domain`. Sem CORS, pois a origem é a mesma.
+
+**Front em `app.loja.example`, API em `api.loja.example`.** Mesmo site, origens diferentes.
+
+- A API define o cookie **sem** `Domain`, com `SameSite=Lax`. Ele volta para a API.
+- A API libera CORS com origem explícita, `Allow-Credentials: true` e `Vary: Origin`.
+- O código da página pede `credentials: "include"`.
+- `SameSite=None` não é necessário, porque é o mesmo site.
+
+**Front em `outro.example`, API em `api.loja.example`.** Sites diferentes.
+
+- O cookie precisa de `SameSite=None; Secure`.
+- Navegadores podem bloquear cookies de terceiros mesmo assim; considere uma alternativa, como o token da aula 5.4.
+- CORS igual ao da receita anterior.
+
+### Em uma frase cada
+
+- **`Domain`**: *quais nomes de servidor* recebem o cookie.
+- **`SameSite`**: *de qual contexto* o pedido pode vir para levar o cookie.
+- **`HttpOnly`**: o *JavaScript* não lê o cookie.
+- **`Secure`**: só vai por *HTTPS*.
+- **CORS**: o JavaScript pode *ler a resposta* de outra origem.
+- **Token CSRF**: o servidor confirma que *o usuário quis* a ação.
+
+> [!warning] A confusão mais comum
+> **`SameSite` e CORS não se substituem.** `SameSite` decide se o cookie **viaja**; CORS decide se o JavaScript **lê** a resposta. Num front em `app.` chamando `api.`, o cookie pode viajar (mesmo site) e, ainda assim, a leitura falhar (origem diferente).
+
 ## Como observar no navegador
 
 Use uma aplicação de teste em que você possa entrar na conta. Nos DevTools do Chrome ou Edge:
