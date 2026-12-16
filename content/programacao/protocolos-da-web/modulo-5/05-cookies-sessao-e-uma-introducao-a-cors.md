@@ -426,6 +426,8 @@ Vary: Origin
 
 Sem credenciais, `Access-Control-Allow-Origin: *` é válido e comum em APIs públicas. O que não se combina é `*` com cookies. Mesmo com `*`, o cabeçalho `Authorization` precisa ser listado em `Access-Control-Allow-Headers`: o `*` não o cobre.
 
+**"Credenciais", no CORS, são só o que o navegador anexa sozinho**: cookies, autenticação HTTP e certificados de cliente. Um JWT que o seu JavaScript coloca no `Authorization` conta como um cabeçalho comum, então `*` funciona com ele. O erro de `*` com credenciais volta se você usar `credentials: "include"` ou se o JWT estiver num cookie.
+
 Se o cookie foi definido por `api.loja.example` sem `Domain`, ele pode acompanhar um pedido **para a API**; não precisa ser compartilhado com `app.loja.example`. Esses endereços já pertencem ao mesmo site, embora CORS seja necessário por terem origens diferentes. Um preflight comum não leva o cookie de sessão. [MDN, CORS e credenciais](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS#requests_with_credentials)
 
 ## Cookie ou token no localStorage: o que muda?
