@@ -46,9 +46,9 @@ Resumos das aulas do curso de Protocolos da Web, a trilha que veio depois da [[p
 4. [[programacao/protocolos-da-web/modulo-5/04-authorization-bearer-e-basic|Authorization: Bearer e Basic]]
 5. [[programacao/protocolos-da-web/modulo-5/05-cookies-sessao-e-uma-introducao-a-cors|Cookies, sessão e uma introdução a CORS]]
 
-## Módulo 6 – JSON e formatos de dados
+## [[programacao/protocolos-da-web/modulo-6/index|Módulo 6 – JSON e formatos de dados]]
 
-1. A sintaxe do JSON: tipos, objetos e arrays
+1. [[programacao/protocolos-da-web/modulo-6/01-a-sintaxe-do-json-tipos-objetos-e-arrays|A sintaxe do JSON: tipos, objetos e arrays]]
 2. Aninhamento e estruturas de dados complexas
 3. Serialização e desserialização: do objeto ao texto e de volta
 4. Por que o JSON virou o padrão das APIs
