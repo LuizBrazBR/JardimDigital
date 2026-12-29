@@ -144,7 +144,7 @@ JSON permite misturar tipos no mesmo array, como `["Lia", 31, true, null]`. Para
 
 O objeto de fora descreve a pessoa. O valor de `"cargos"` é um array com dois textos. O valor de `"endereco"` é um objeto com dois campos. A chave `"cidade"` pertence ao objeto do endereço.
 
-Use aninhamento para agrupar informações relacionadas, como cidade e estado dentro de endereço. É como colocar um formulário menor dentro da encomenda da pessoa. A analogia termina aí: os limites em JSON são definidos pelos sinais de abertura e fechamento, não por recipientes físicos. A aula 6.2 vai aprofundar essas combinações.
+Use aninhamento para agrupar informações relacionadas, como cidade e estado dentro de endereço. É como colocar um formulário menor dentro da encomenda da pessoa. A analogia termina aí: os limites em JSON são definidos pelos sinais de abertura e fechamento, não por recipientes físicos. A [[programacao/protocolos-da-web/modulo-6/02-aninhamento-e-estruturas-de-dados-complexas|aula 6.2]] vai aprofundar essas combinações.
 
 ## Regras de escrita: onde o JSON é mais rígido
 

@@ -49,7 +49,7 @@ Resumos das aulas do curso de Protocolos da Web, a trilha que veio depois da [[p
 ## [[programacao/protocolos-da-web/modulo-6/index|Módulo 6 – JSON e formatos de dados]]
 
 1. [[programacao/protocolos-da-web/modulo-6/01-a-sintaxe-do-json-tipos-objetos-e-arrays|A sintaxe do JSON: tipos, objetos e arrays]]
-2. Aninhamento e estruturas de dados complexas
+2. [[programacao/protocolos-da-web/modulo-6/02-aninhamento-e-estruturas-de-dados-complexas|Aninhamento e estruturas de dados complexas]]
 3. Serialização e desserialização: do objeto ao texto e de volta
 4. Por que o JSON virou o padrão das APIs
 5. Alternativas ao JSON e o papel do Content-Type
